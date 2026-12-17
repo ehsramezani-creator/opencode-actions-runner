@@ -7,7 +7,12 @@
     "task": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["task_id", "source_repository", "source_ref", "profile"],
+      "required": [
+        "task_id",
+        "source_repository",
+        "source_ref",
+        "profile"
+      ],
       "properties": {
         "task_id": {
           "type": "string",
@@ -22,12 +27,15 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
-          "pattern": "^[A-Za-z0-9_][A-Za-z0-9._/-]{0,199}$",
-          "description": "Supported Git ref syntax; dot segments, double dots, double slashes, @{, leading-dot path components, trailing slash/dot and .lock suffixes are rejected by the executor."
+          "pattern": "^(?!/)(?!.*//)(?!.*\\.\\.)(?!.*@\\{)(?!.*\\.$)(?!.*\\/$)(?!.*(?:^|/)\\.)(?!.*(?:^|/)[^/]*\\.lock(?:/|$))[A-Za-z0-9_][A-Za-z0-9._/-]{0,199}$",
+          "description": "Supported Git ref syntax; the pattern excludes invalid separators, dot components and .lock suffixes."
         },
         "profile": {
           "type": "string",
-          "enum": ["python-unittest", "python-pytest"]
+          "enum": [
+            "python-unittest",
+            "python-pytest"
+          ]
         },
         "working_directory": {
           "type": "string",
@@ -41,23 +49,67 @@
     "result": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["task_id", "status", "duration_seconds"],
+      "required": [
+        "task_id",
+        "status",
+        "duration_seconds"
+      ],
       "properties": {
-        "task_id": {"type": ["string", "null"], "maxLength": 100},
-        "source_repository": {"type": "string"},
-        "source_ref": {"type": "string"},
-        "profile": {"type": "string", "enum": ["python-unittest", "python-pytest"]},
-        "working_directory": {"type": "string"},
-        "status": {"type": "string", "enum": ["succeeded", "failed", "timed_out"]},
-        "exit_code": {"type": "integer"},
-        "duration_seconds": {"type": "number", "minimum": 0},
-        "output": {"type": "string", "maxLength": 30000},
-        "error": {"type": "string", "maxLength": 2000}
+        "task_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 100
+        },
+        "source_repository": {
+          "type": "string"
+        },
+        "source_ref": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string",
+          "enum": [
+            "python-unittest",
+            "python-pytest"
+          ]
+        },
+        "working_directory": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "succeeded",
+            "failed",
+            "timed_out"
+          ]
+        },
+        "exit_code": {
+          "type": "integer"
+        },
+        "duration_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "output": {
+          "type": "string",
+          "maxLength": 30000
+        },
+        "error": {
+          "type": "string",
+          "maxLength": 2000
+        }
       }
     }
   },
   "oneOf": [
-    {"$ref": "#/$defs/task"},
-    {"$ref": "#/$defs/result"}
+    {
+      "$ref": "#/$defs/task"
+    },
+    {
+      "$ref": "#/$defs/result"
+    }
   ]
 }
