@@ -16,12 +16,14 @@
         "source_repository": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
-          "description": "Public GitHub repository to check out."
+          "description": "Repository must also be present in the runner's ALLOWED_SOURCE_REPOSITORIES variable."
         },
         "source_ref": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 200
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9._/-]{0,199}$",
+          "description": "Supported Git ref syntax; dot segments, double dots, double slashes, @{, leading-dot path components, trailing slash/dot and .lock suffixes are rejected by the executor."
         },
         "profile": {
           "type": "string",
@@ -30,23 +32,27 @@
         "working_directory": {
           "type": "string",
           "default": ".",
-          "description": "Relative directory inside the checked-out source repository."
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*\\\\)(?!.*(^|/)\\.\\.(/|$)).+$",
+          "description": "Non-empty POSIX relative path inside the checked-out source repository; resolved path must remain inside the checkout."
         }
       }
     },
     "result": {
       "type": "object",
-      "required": ["status", "duration_seconds"],
+      "additionalProperties": false,
+      "required": ["task_id", "status", "duration_seconds"],
       "properties": {
-        "task_id": {"type": "string"},
-        "status": {"type": "string", "enum": ["succeeded", "failed"]},
-        "exit_code": {"type": "integer"},
-        "profile": {"type": "string"},
+        "task_id": {"type": ["string", "null"], "maxLength": 100},
         "source_repository": {"type": "string"},
         "source_ref": {"type": "string"},
-        "duration_seconds": {"type": "number"},
-        "output": {"type": "string"},
-        "error": {"type": "string"}
+        "profile": {"type": "string", "enum": ["python-unittest", "python-pytest"]},
+        "working_directory": {"type": "string"},
+        "status": {"type": "string", "enum": ["succeeded", "failed", "timed_out"]},
+        "exit_code": {"type": "integer"},
+        "duration_seconds": {"type": "number", "minimum": 0},
+        "output": {"type": "string", "maxLength": 30000},
+        "error": {"type": "string", "maxLength": 2000}
       }
     }
   },
