@@ -49,7 +49,7 @@ def load_task() -> dict[str, Any]:
         raise TaskError("source_repository must use owner/repository format")
     if not isinstance(ref, str) or not REF_RE.fullmatch(ref) or ".." in ref or ref.startswith("/"):
         raise TaskError("source_ref is invalid")
-    if profile not in PROFILES:
+    if not isinstance(profile, str) or profile not in PROFILES:
         raise TaskError(f"profile must be one of: {', '.join(sorted(PROFILES))}")
     if not isinstance(working_directory, str) or not working_directory or Path(working_directory).is_absolute():
         raise TaskError("working_directory must be a relative path")
