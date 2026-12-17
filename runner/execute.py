@@ -139,6 +139,7 @@ def main() -> int:
         if isinstance(output, bytes):
             output = output.decode("utf-8", errors="replace")
         result = {
+            "task_id": (task or {}).get("task_id"),
             **(task or {}),
             "status": "timed_out",
             "duration_seconds": round(time.monotonic() - started, 3),
@@ -150,10 +151,11 @@ def main() -> int:
         return 124
     except Exception as exc:
         result = {
+            "task_id": (task or {}).get("task_id"),
             **(task or {}),
             "status": "failed",
             "duration_seconds": round(time.monotonic() - started, 3),
-            "error": f"{type(exc).__name__}: {exc}",
+            "error": f"{type(exc).__name__}: {exc}"[:2000],
         }
         write_result(result)
         print(result["error"], file=sys.stderr)
