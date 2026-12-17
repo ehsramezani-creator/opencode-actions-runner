@@ -156,9 +156,14 @@ class GitHubActionsClient:
         validate_task(task)
         # A run-name embeds the unique ID, allowing an unambiguous lookup after
         # repository_dispatch (whose API response intentionally has no run ID).
+        if self.state_file.exists():
+            try:
+                previous = json.loads(self.state_file.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                previous = {}
+            if previous.get("task_id") == task["task_id"]:
+                raise RunnerError("This task_id is already recorded locally; refusing duplicate dispatch")
         started = datetime.now(timezone.utc).isoformat()
-        payload = {"event_type": "task.requested", "client_payload": task}
-        self._request("POST", self._repo_path("/dispatches"), payload)
         state = {
             "task_id": task["task_id"],
             "runner_repository": self.repository,
@@ -166,9 +171,21 @@ class GitHubActionsClient:
             "source_ref": task["source_ref"],
             "profile": task["profile"],
             "dispatch_started_at": started,
-            "status": "dispatched",
+            "status": "dispatching",
             "workflow_run_id": None,
         }
+        self._save_state(state)
+        payload = {"event_type": "task.requested", "client_payload": task}
+        try:
+            self._request("POST", self._repo_path("/dispatches"), payload)
+        except RunnerError as exc:
+            state["status"] = "dispatch_unknown"
+            self._save_state(state)
+            raise RunnerError(
+                "Dispatch outcome is uncertain; do not resend with this task_id. "
+                "Check GitHub Actions before creating a new task."
+            ) from exc
+        state["status"] = "dispatched"
         self._save_state(state)
         return state
 
