@@ -1,19 +1,50 @@
 # OpenCode Actions Runner
 
-A separate, GitHub-hosted execution service that OpenCode can call when a supported task is better suited to an isolated cloud runner.
+زیرساختی مستقل و عمومی برای اجرای بخش‌های قابل‌انتقال وظایف OpenCode در GitHub Actions. هدف، ساخت یک Workflow قابل‌استفاده مجدد است؛ نه ساخت Workflow اختصاصی برای هر پروژه یا درخواست.
 
-## Initial scope
+## هدف و معماری
 
-This first version intentionally supports only two fixed, non-configurable profiles:
+زنجیره ورود درخواست در سامانه فعلی:
 
-- `python-unittest` — runs `python -m unittest discover -v`.
-- `python-pytest` — installs pytest and runs `python -m pytest -q`.
+`ChatGPT → GitHub Issue → Windows Local Agent → OpenCode`
 
-It does **not** accept shell commands, scripts, or arbitrary executable strings from the dispatch payload. It checks out a public source repository and runs the selected test profile on GitHub-hosted Ubuntu.
+OpenCode هماهنگ‌کننده اصلی باقی می‌ماند و بین اجرای محلی و اجرای ابری تصمیم می‌گیرد:
 
-## Dispatch contract
+- **Local Execution:** وظایفی که به محیط، فایل‌ها یا امکانات محلی وابسته‌اند.
+- **GitHub Actions:** وظایف قابل‌انتقال که با ورودی‌های مشخص در Runner ابری قابل اجرا هستند.
 
-Send a `repository_dispatch` event to this repository with event type `task.requested` and a `client_payload` such as:
+جریان مورد انتظار:
+
+`OpenCode → Task Dispatcher → GitHub API → Generic Workflow → Runner → Result Artifact → OpenCode`
+
+OpenCode باید قابلیت انتقال وظیفه را ارزیابی کند، نتیجه را دریافت و اعتبارسنجی کند و سپس درخواست اصلی را ادامه دهد. GitHub Actions فقط محیط اجرای جایگزین است و مالک تصمیم‌گیری درباره تکمیل درخواست نیست.
+
+## وضعیت فعلی مخزن
+
+ساختار فعلی:
+
+- `.github/workflows/task-runner.yml` — Workflow عمومی مبتنی بر `repository_dispatch`.
+- `runner/execute.py` — اعتبارسنجی اولیه و اجرای پروفایل‌های مجاز.
+- `protocol/task-schema.json` — قرارداد اولیه Task و Result.
+- `README.md` — راهنمای پروژه.
+- `ROADMAP.md` — وضعیت، شکاف‌ها و مراحل بعدی.
+
+Workflow با نام **Generic Task Runner** در GitHub فعال است. با این حال، در زمان آخرین بازبینی هیچ Workflow Run ثبت‌شده‌ای در مخزن وجود نداشت؛ بنابراین اجرای واقعی و موفق هنوز اثبات نشده است.
+
+## قابلیت اجرایی موجود
+
+فعلاً دو پروفایل ثابت پشتیبانی می‌شود:
+
+| Profile | فرمان ثابت |
+|---|---|
+| `python-unittest` | `python -m unittest discover -v` |
+| `python-pytest` | `python -m pytest -q` |
+
+فرمان دلخواه از payload پذیرفته نمی‌شود. Workflow روی `ubuntu-latest` اجرا می‌شود؛ برای pytest، بسته pytest نصب می‌شود. محدودیت Job برابر ۱۵ دقیقه و timeout اجرای تست ۱۰ دقیقه است.
+
+## ارسال یک Task
+
+رویداد مورد انتظار، `repository_dispatch` با نوع `task.requested` است. نمونه payload:
 
 ```json
 {
@@ -28,115 +59,51 @@ Send a `repository_dispatch` event to this repository with event type `task.requ
 }
 ```
 
-The payload must follow `protocol/task-schema.json`. The workflow runs from the default branch. The caller needs a GitHub token authorized to dispatch an event to this repository (typically a fine-grained token with repository Actions write permission).
+فیلدها باید با قرارداد `protocol/task-schema.json` سازگار باشند. در پیاده‌سازی فعلی، Runner ورودی را با کد Python اعتبارسنجی می‌کند؛ هم‌ترازی کامل این اعتبارسنجی با JSON Schema هنوز یکی از کارهای باقی‌مانده است.
 
-## Result retrieval
+ارسال‌کننده به توکن GitHub با مجوز محدود برای dispatch نیاز دارد. برای پیگیری اجرا و دریافت Artifact نیز دسترسی خواندن Actions لازم است. مجوزهای دقیق باید متناسب با APIهای مورد استفاده تعیین شوند؛ هیچ توکنی نباید در اختیار کد پروژه‌ای اجراشده قرار گیرد.
 
-The workflow creates an artifact named `task-result-<run_id>` containing `runner-result.json`. The caller should:
+## دریافت نتیجه
 
-1. Record the dispatch response/run correlation information.
-2. Find the workflow run triggered by the dispatch.
-3. Poll until the run completes.
-4. Download the result artifact and read `runner-result.json`.
+Workflow نتیجه را در `runner-result.json` می‌نویسد و آن را در Artifact با نام `task-result-<run_id>` بارگذاری می‌کند. نگهداری Artifact فعلاً ۷ روز است.
 
-The artifact is retained for seven days. The result includes the task ID, status, exit code, duration, and captured output (bounded to the last 30,000 characters).
+چرخه دریافت نتیجه که باید در Dispatcher پیاده‌سازی شود:
 
-## Security boundaries
+1. ارسال Task و نگهداری `task_id`.
+2. شناسایی Workflow Run متناظر با همان Task.
+3. پیگیری وضعیت تا پایان یا timeout.
+4. دریافت Artifact همان Run.
+5. اعتبارسنجی Result و تطبیق Task ID و Run.
+6. تحویل نتیجه به OpenCode.
 
-- The workflow grants only `contents: read` to its `GITHUB_TOKEN`.
-- Checkout actions are pinned to commit SHAs and do not persist Git credentials.
-- No repository secrets are passed to the task process.
-- Source checkout is intended for public repositories only.
-- Only allowlisted profiles are accepted; the payload cannot provide a command.
-- Each job has a 15-minute limit; the test process has a 10-minute limit.
-- The runner is ephemeral. It must not be treated as a trusted environment for secrets or private source code.
+این چرخه هنوز در سمت فراخواننده پیاده‌سازی نشده است. پاسخ dispatch به‌تنهایی نباید به‌عنوان شناسه قطعی Run فرض شود؛ روش correlation باید صریح و قابل‌آزمون باشد.
 
-Tests execute code from the selected source repository. Therefore, dispatch only repositories and refs whose code is trusted for execution. A public runner repository is not itself an authorization boundary.
+## مرزهای امنیتی
 
-## Current limitations
+- مخزن Runner از مخزن اصلی پروژه جداست تا مرز مدیریتی و امنیتی مستقل داشته باشد.
+- Workflow فعلی فقط مجوز `contents: read` دارد.
+- Actionهای checkout، setup-python و upload-artifact با SHA ثابت pin شده‌اند.
+- checkout با `persist-credentials: false` انجام می‌شود.
+- فرمان اجرایی فقط از پروفایل‌های allowlist انتخاب می‌شود.
+- هیچ دسترسی نوشتن پیش‌فرضی به مخزن اصلی وجود ندارد.
+- کد مخزن منبع روی Runner اجرا می‌شود؛ بنابراین فقط کد قابل اعتماد باید انتخاب شود.
 
-- No OpenCode-side client or automatic fallback integration exists yet.
-- Only Python unittest and pytest profiles are implemented.
-- Private source repositories, arbitrary build commands, file uploads, and returning modified source files are not supported.
-- The caller must correlate the dispatch with its workflow run and download the artifact.
+**محدودیت مهم:** جدا بودن مخزن، عمومی بودن Runner و استفاده از GitHub-hosted runner به‌تنهایی خطر را صفر نمی‌کنند. محدودسازی مخازن و refهای مجاز، کنترل ورودی‌ها، عدم افشای Secretها و طراحی امن انتقال فایل ضروری است. در صورت نیاز به تغییر کد مخزن اصلی، خروجی باید ابتدا به‌شکل Patch یا Pull Request قابل بررسی ارائه شود؛ نه اینکه Runner مستقیماً مخزن اصلی را تغییر دهد.
 
-These are deliberate first-version limits, not claims that every local execution failure can be transferred to GitHub Actions.
+## محدودیت‌های نسخه فعلی
 
+- فقط دو پروفایل Python وجود دارد.
+- منبع ورودی از طریق checkout یک مخزن GitHub دریافت می‌شود؛ انتقال workspace یا فایل دلخواه محلی هنوز پشتیبانی نمی‌شود.
+- مخازن خصوصی و فرمان‌های دلخواه پشتیبانی نمی‌شوند.
+- Dispatcher و اتصال خودکار به OpenCode وجود ندارد.
+- دریافت Artifact و correlation مطمئن هنوز پیاده‌سازی نشده است.
+- تشخیص خودکار اینکه یک محدودیت محلی قابل انتقال است یا نه، هنوز وجود ندارد.
+- اجرای ابری جایگزین دسترسی به سخت‌افزار، دسکتاپ، برنامه نصب‌شده محلی یا فایل انتقال‌نیافته نیست.
 
-## هدف معماری و رفتار مورد انتظار
+## نخستین آزمایش End-to-End
 
-هدف این پروژه ساخت یک پل عمومی بین OpenCode و GitHub Actions است؛ نه ساخت Workflow جداگانه برای هر برنامه یا هر درخواست ناقص.
+سناریوی پیشنهادی، اجرای تست‌های برنامه اعداد اول است. OpenCode باید از همان Workflow عمومی و یک پروفایل قابل استفاده مجدد استفاده کند؛ برای این برنامه Workflow اختصاصی ساخته نشود. معیار موفقیت، ارسال واقعی Task، اجرای ابری، دریافت و اعتبارسنجی نتیجه و ادامه درخواست توسط OpenCode است.
 
-زنجیره اصلی ورود درخواست:
+## نقشه راه
 
-`ChatGPT → GitHub Issue → Local Agent → OpenCode`
-
-پس از دریافت درخواست، **OpenCode هماهنگ‌کننده و تصمیم‌گیرنده اصلی اجرای کار باقی می‌ماند** و بین دو محیط انتخاب می‌کند:
-
-- **Local Execution:** کارهایی که در محیط محلی مجاز و قابل اجرا هستند.
-- **GitHub Actions:** بخش‌هایی که قابلیت انتقال به Runner ابری را دارند.
-
-هنگام برخورد با محدودیت Shell، محدودیت محیط اجرا یا مانع دیگر، رفتار مورد انتظار OpenCode چنین است:
-
-1. مانع یا محدودیت را تشخیص دهد.
-2. بررسی کند آیا بخش متوقف‌شده در محیط GitHub Actions قابل اجراست.
-3. اگر قابل انتقال بود، وظیفه را از طریق رابط عمومی Runner ارسال کند.
-4. وضعیت و نتیجه اجرا را دریافت و اعتبارسنجی کند.
-5. بر اساس نتیجه، اجرای درخواست اصلی را ادامه دهد.
-6. نتیجه نهایی کل درخواست را ارائه کند.
-
-همه محدودیت‌ها قابل انتقال نیستند. وظایفی که به فایل‌های محلی، سخت‌افزار، دسکتاپ یا نرم‌افزار نصب‌شده روی دستگاه کاربر وابسته‌اند، ممکن است در Runner ابری قابل انجام نباشند. در این موارد OpenCode باید محدودیت را تشخیص دهد و از واگذاری ناممکن خودداری کند.
-
-**اصل طراحی:** OpenCode هماهنگ‌کننده باقی می‌ماند؛ GitHub Actions محیط اجرای جایگزین است. Runner نباید مالک جریان اصلی کار یا تصمیم‌گیرنده تکمیل درخواست باشد.
-
-این معماری هنوز به‌طور کامل پیاده‌سازی نشده است. وجود Workflow و Runner اولیه به معنی وجود قابلیت تشخیص خودکار محدودیت، واگذاری خودکار، دریافت نتیجه و ادامه درخواست در OpenCode نیست.
-
-
-## جداسازی مخزن اجرایی از مخزن اصلی پروژه
-
-این Runner در مخزنی مستقل از مخزن اصلی پروژه نگهداری می‌شود تا Workflowها و محیط اجرای ابری از کد، Issueها و ابزارهای Local Agent پروژه جدا باشند.
-
-**مخزن Runner:** `ehsramezani-creator/opencode-actions-runner`
-
-این جداسازی نسبت به ایجاد صرفاً یک شاخه اختصاصی در مخزن اصلی، مرز مدیریتی و امنیتی روشن‌تری فراهم می‌کند؛ زیرا Workflowها و مجوزهای مخزن اجرایی در همان مخزن کد اصلی قرار نمی‌گیرند. با این حال، جداسازی مخزن به‌تنهایی خطر را از بین نمی‌برد و Runner همچنان باید با سیاست‌های امنیتی مستقل محدود شود.
-
-### اصول جداسازی و مجوزها
-
-- دسترسی Runner به مخزن اصلی به‌صورت پیش‌فرض خواندنی و محدود باشد.
-- Workflowهای Runner نباید مجوز نوشتن پیش‌فرض در مخزن اصلی داشته باشند.
-- کد اجراشده در Runner نباید به Secretها یا اعتبارنامه‌های گسترده دسترسی داشته باشد.
-- برای تغییر کد مخزن اصلی، خروجی ترجیحاً به شکل Patch یا Pull Request ارائه شود.
-- هرگونه دسترسی نوشتن به مخزن اصلی باید جداگانه، با حداقل مجوز لازم و تأیید صریح تعریف شود.
-- خطا یا شکست Workflow نباید مستقیماً باعث تغییر یا تخریب کد مخزن اصلی شود.
-- فقط مخازن و refهای مورد اعتماد برای اجرا پذیرفته شوند؛ اجرای کد منبع همچنان یک ریسک مستقل است.
-
-این اصول مکمل محدودیت‌های فنی فعلی Runner هستند و تا زمان پیاده‌سازی و آزمون، نباید به‌عنوان کنترل‌های کاملاً اعمال‌شده تلقی شوند.
-
-
-## حداقل زیرساخت نسخه قابل‌آزمایش
-
-حداقل مسیر عملیاتی به اجزای زیر نیاز دارد:
-
-1. **مخزن مستقل Runner:** محل نگهداری Workflow عمومی، قرارداد Task/Result و کد اجرای کنترل‌شده.
-2. **یک Workflow عمومی:** دریافت وظیفه، اعتبارسنجی، اجرای پروفایل مجاز در Runner ابری، ثبت خروجی و بارگذاری Artifact؛ نه Workflow جداگانه برای هر برنامه.
-3. **ارتباط GitHub API:** توکن با حداقل مجوزهای لازم برای dispatch کردن وظیفه، مشاهده وضعیت اجرای متناظر و دریافت Artifact. مجوزهای ارسال و بازیابی باید دقیقاً بر اساس APIهای مورد استفاده تعیین و محدود شوند.
-4. **انتقال ورودی و خروجی:** در نسخه فعلی، ورودی از طریق checkout مخزن منبع و ref مشخص دریافت می‌شود و نتیجه از طریق Artifact تحویل داده می‌شود. برای فایل‌های محلی یا workspace دلخواه، سازوکار آپلود امن و محدود هنوز باید طراحی و پیاده‌سازی شود.
-5. **اتصال OpenCode:** یک Dispatcher/Client لازم است تا وظیفه را ارسال کند، اجرای متناظر را پیگیری کند، نتیجه را دریافت و اعتبارسنجی کند و آن را به OpenCode بازگرداند.
-6. **کنترل‌های اجرایی:** محدودیت زمان، پروفایل‌های allowlist، کنترل اندازه ورودی/خروجی، عدم اجرای فرمان دلخواه و حداقل مجوزها.
-
-### مواردی که برای نسخه اولیه لازم نیستند
-
-- چند مخزن Runner یا چند Runner دائمی.
-- Workflow اختصاصی برای هر زبان یا هر برنامه.
-- سرور دائمی یا ماشین مجازی اختصاصی.
-- سامانه هوش مصنوعی دوم.
-- بازطراحی زنجیره فعلی Local Agent و Publisher.
-- اجرای موازی چند وظیفه یا مدیریت چند Runner؛ این قابلیت‌ها می‌توانند بعداً اضافه شوند.
-
-GitHub Actions جایگزین کامل Shell محلی نیست. دسترسی به سخت‌افزار، دسکتاپ، برنامه نصب‌شده روی دستگاه کاربر و فایل‌هایی که به‌طور امن به Runner منتقل نشده‌اند، از محیط ابری ممکن نیست.
-
-### نخستین سناریوی End-to-End پیشنهادی
-
-از برنامه اعداد اول به‌عنوان سناریوی آزمایشی استفاده شود: OpenCode درخواست را آماده کند، اجرای تست را از طریق همان رابط عمومی به GitHub Actions واگذار کند، نتیجه و خطاها را دریافت و اعتبارسنجی کند و سپس کار اصلی را ادامه دهد. برای این سناریو نباید Workflow اختصاصی برنامه اعداد اول ساخته شود؛ باید از پروفایل عمومی موجود استفاده شود یا در صورت نیاز، یک پروفایل عمومی و قابل استفاده مجدد تعریف شود.
-
-این سناریو هنوز معیار پذیرش آینده است و تا اجرای واقعی و ثبت شواهد، تکمیل‌شده محسوب نمی‌شود.
+وضعیت دقیق و کارهای باقی‌مانده در [ROADMAP.md](ROADMAP.md) نگهداری می‌شود.
