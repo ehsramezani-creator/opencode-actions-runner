@@ -78,10 +78,11 @@ class RunnerTaskTests(unittest.TestCase):
                 "GITHUB_EVENT_PATH": str(event_path),
                 "ALLOWED_SOURCE_REPOSITORIES": "octocat/example",
                 "SOURCE_DIR": directory,
-            }), patch.object(sys, "argv", ["execute.py"]), \\
-                 patch("runner.execute.subprocess.run", side_effect=subprocess.TimeoutExpired("tests", 600, output="partial output")), \\
-                 patch("runner.execute.write_result", side_effect=lambda result: captured.update(result)):
-                self.assertEqual(main(), 124)
+            }):
+                with patch.object(sys, "argv", ["execute.py"]):
+                    with patch("runner.execute.subprocess.run", side_effect=subprocess.TimeoutExpired("tests", 600, output="partial output")):
+                        with patch("runner.execute.write_result", side_effect=lambda result: captured.update(result)):
+                            self.assertEqual(main(), 124)
             self.assertEqual(captured["status"], "timed_out")
             self.assertEqual(captured["task_id"], "test-timeout")
             self.assertIn("partial output", captured["output"])
@@ -99,10 +100,11 @@ class RunnerTaskTests(unittest.TestCase):
                 "GITHUB_EVENT_PATH": str(event_path),
                 "ALLOWED_SOURCE_REPOSITORIES": "octocat/example",
                 "SOURCE_DIR": directory,
-            }), patch.object(sys, "argv", ["execute.py"]), \\
-                 patch("runner.execute.subprocess.run", return_value=completed), \\
-                 patch("runner.execute.write_result", side_effect=lambda result: captured.update(result)):
-                self.assertEqual(main(), 0)
+            }):
+                with patch.object(sys, "argv", ["execute.py"]):
+                    with patch("runner.execute.subprocess.run", return_value=completed):
+                        with patch("runner.execute.write_result", side_effect=lambda result: captured.update(result)):
+                            self.assertEqual(main(), 0)
             self.assertEqual(len(captured["output"]), 30000)
 
     def test_valid_ref_accepted(self):
