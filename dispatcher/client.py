@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 REPOSITORY_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+REF_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._/-]{0,199}$")
 TASK_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
 RESULT_STATUSES = {"succeeded", "failed", "timed_out"}
 
@@ -42,9 +43,12 @@ def validate_task(task: dict[str, Any]) -> None:
         raise RunnerError("Invalid task_id")
     if not isinstance(task["source_repository"], str) or not REPOSITORY_RE.fullmatch(task["source_repository"]):
         raise RunnerError("Invalid source_repository")
-    if not isinstance(task["source_ref"], str) or not task["source_ref"]:
+    ref = task["source_ref"]
+    if (not isinstance(ref, str) or not REF_RE.fullmatch(ref) or ref.startswith("/")
+            or ref.endswith(("/", ".")) or ".." in ref or "//" in ref or "@{" in ref
+            or any(part.startswith(".") or part.endswith(".lock") for part in ref.split("/"))):
         raise RunnerError("Invalid source_ref")
-    if task["profile"] not in {"python-unittest", "python-pytest"}:
+    if not isinstance(task["profile"], str) or task["profile"] not in {"python-unittest", "python-pytest"}:
         raise RunnerError("Unsupported profile")
     wd = task.get("working_directory", ".")
     if not isinstance(wd, str) or not wd or "\\" in wd or wd.startswith("/") or any(p == ".." for p in wd.split("/")):
@@ -54,6 +58,10 @@ def validate_task(task: dict[str, Any]) -> None:
 def validate_result(result: Any, expected_task_id: str, expected_run_id: int) -> dict[str, Any]:
     if not isinstance(result, dict):
         raise RunnerError("Result must be a JSON object")
+    allowed = {"task_id", "source_repository", "source_ref", "profile", "working_directory", "status", "exit_code", "duration_seconds", "output", "error"}
+    required = {"task_id", "status", "duration_seconds"}
+    if set(result) - allowed or not required <= set(result):
+        raise RunnerError("Result contains missing or unsupported fields")
     if result.get("task_id") != expected_task_id:
         raise RunnerError("Result task_id does not match dispatched task")
     if result.get("status") not in RESULT_STATUSES:
@@ -65,6 +73,13 @@ def validate_result(result: Any, expected_task_id: str, expected_run_id: int) ->
         raise RunnerError("Result output is invalid or too large")
     if "error" in result and (not isinstance(result["error"], str) or len(result["error"]) > 2000):
         raise RunnerError("Result error is invalid or too large")
+    for field in ("source_repository", "source_ref", "profile", "working_directory"):
+        if field in result and not isinstance(result[field], str):
+            raise RunnerError(f"Result {field} must be a string")
+    if "profile" in result and result["profile"] not in {"python-unittest", "python-pytest"}:
+        raise RunnerError("Result profile is invalid")
+    if "exit_code" in result and (isinstance(result["exit_code"], bool) or not isinstance(result["exit_code"], int)):
+        raise RunnerError("Result exit_code is invalid")
     if not isinstance(expected_run_id, int) or expected_run_id <= 0:
         raise RunnerError("Expected workflow run ID is invalid")
     return result
