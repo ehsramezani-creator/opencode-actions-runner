@@ -144,12 +144,26 @@ class GitHubActionsClient:
         owner, repo = self.repository.split("/", 1)
         return f"/repos/{urllib.parse.quote(owner)}/{urllib.parse.quote(repo)}{suffix}"
 
+    def _load_states(self) -> dict[str, Any]:
+        if not self.state_file.exists():
+            return {}
+        try:
+            stored = json.loads(self.state_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise RunnerError("Local dispatcher state is unreadable; refusing to overwrite it") from exc
+        if isinstance(stored, dict) and isinstance(stored.get("tasks"), dict):
+            return stored["tasks"]
+        if isinstance(stored, dict) and isinstance(stored.get("task_id"), str):
+            return {stored["task_id"]: stored}
+        raise RunnerError("Local dispatcher state has an unsupported structure")
+
     def _save_state(self, state: dict[str, Any]) -> None:
+        states = self._load_states()
+        states[state["task_id"]] = state
         self.state_file.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.state_file.with_suffix(self.state_file.suffix + ".tmp")
-        temporary.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+        temporary.write_text(json.dumps({"tasks": states}, indent=2) + "\n", encoding="utf-8")
         os.replace(temporary, self.state_file)
-
     def dispatch(self, task: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(task, dict):
             raise RunnerError("Task must be a JSON object")
@@ -158,13 +172,8 @@ class GitHubActionsClient:
         validate_task(task)
         # A run-name embeds the unique ID, allowing an unambiguous lookup after
         # repository_dispatch (whose API response intentionally has no run ID).
-        if self.state_file.exists():
-            try:
-                previous = json.loads(self.state_file.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                previous = {}
-            if previous.get("task_id") == task["task_id"]:
-                raise RunnerError("This task_id is already recorded locally; refusing duplicate dispatch")
+        if task["task_id"] in self._load_states():
+            raise RunnerError("This task_id is already recorded locally; refusing duplicate dispatch")
         started = datetime.now(timezone.utc).isoformat()
         state = {
             "task_id": task["task_id"],
