@@ -1,4 +1,5 @@
 name: Generic Task Runner
+run-name: Task ${{ github.event.client_payload.task_id || github.run_id }}
 
 on:
   repository_dispatch:
