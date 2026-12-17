@@ -65,10 +65,11 @@ def validate_result(result: Any, expected_task_id: str, expected_run_id: int) ->
         raise RunnerError("Result contains missing or unsupported fields")
     if result.get("task_id") != expected_task_id:
         raise RunnerError("Result task_id does not match dispatched task")
-    if result.get("status") not in RESULT_STATUSES:
+    if not isinstance(result.get("status"), str) or result["status"] not in RESULT_STATUSES:
         raise RunnerError("Result status is invalid")
     duration = result.get("duration_seconds")
-    if isinstance(duration, bool) or not isinstance(duration, (int, float)) or not math.isfinite(duration) or duration < 0:
+    if (isinstance(duration, bool) or not isinstance(duration, (int, float))
+            or duration < 0 or (isinstance(duration, float) and not math.isfinite(duration)):
         raise RunnerError("Result duration_seconds is invalid")
     if "output" in result and (not isinstance(result["output"], str) or len(result["output"]) > 30000):
         raise RunnerError("Result output is invalid or too large")
