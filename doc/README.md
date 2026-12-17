@@ -63,3 +63,40 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 - هیچ Token نوشتن به مخزن منبع در اختیار کد اجراشده قرار نمی‌گیرد.
 - خروجی و خطاها محدود می‌شوند؛ با این حال نباید داده حساس در خروجی تست چاپ شود.
 
+
+## Dispatcher و بازیابی نتیجه
+
+ماژول `dispatcher/` یک Client محدود مبتنی بر کتابخانه استاندارد Python فراهم می‌کند:
+
+- ارسال Task با رویداد `repository_dispatch: task.requested`.
+- تولید Task ID یکتا و ذخیره وضعیت محلی بدون ذخیره Token.
+- تطبیق Run با `display_title` دقیق و Task ID؛ در صورت تطبیق چند Run، عملیات متوقف می‌شود.
+- پیگیری وضعیت تا پایان یا timeout.
+- دریافت Artifact همان Run و اعتبارسنجی ساختار Result و Task ID.
+- عدم retry خودکار درخواست POST برای جلوگیری از dispatch تکراری در صورت نامشخص‌بودن پاسخ شبکه.
+
+### اجرای CLI
+
+یک فایل JSON با قرارداد Task بسازید؛ برای نمونه:
+
+```json
+{
+  "source_repository": "owner/project",
+  "source_ref": "main",
+  "profile": "python-unittest",
+  "working_directory": "."
+}
+```
+
+`task_id` اختیاری است و در صورت نبودن، CLI آن را تولید می‌کند. سپس در محیط محلی:
+
+```powershell
+$env:GITHUB_TOKEN = "<token>"
+python -m dispatcher.cli --repository ehsramezani-creator/opencode-actions-runner --task-file .\task.json
+```
+
+Token باید برای مخزن Runner مجوز `Contents: write` جهت ارسال `repository_dispatch` و `Actions: read` جهت خواندن Run و Artifact داشته باشد. Token در فایل state یا خروجی CLI نوشته نمی‌شود؛ آن را در فایل پروژه یا مخزن ثبت نکنید.
+
+Workflow اکنون پیش از اعتبارسنجی Task، آزمون‌های داخلی Runner و Dispatcher را اجرا می‌کند. نتیجه آزمون‌های داخلی نیز در صورت شکست به‌صورت Result ساختاریافته ثبت می‌شود.
+
+**وضعیت:** کد Dispatcher، CLI، آزمون‌ها و اتصال Task ID به Run name در شاخه توسعه اضافه شده‌اند. اجرای واقعی و قبولی آزمون‌ها هنوز باید با GitHub Actions اثبات شود. اتصال به‌عنوان Custom Tool در OpenCode نیز تا تأیید نسخه و محیط هدف نهایی نشده است.
