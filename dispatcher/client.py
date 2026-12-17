@@ -124,14 +124,15 @@ class GitHubActionsClient:
                     return response.read(), dict(response.headers.items())
             except urllib.error.HTTPError as exc:
                 body = exc.read().decode("utf-8", errors="replace")[:1000]
-                if exc.code in (403, 429, 500, 502, 503, 504) and attempt < 3:
+                if method == "GET" and exc.code in (403, 429, 500, 502, 503, 504) and attempt < 3:
                     retry = exc.headers.get("Retry-After")
                     delay = min(30, int(retry)) if retry and retry.isdigit() else 2 ** attempt
                     time.sleep(delay)
                     continue
                 raise RunnerError(f"GitHub API {exc.code}: {body}") from exc
             except (urllib.error.URLError, TimeoutError) as exc:
-                if attempt < 3:
+                # Never automatically retry a write: a lost response could hide a successful dispatch.
+                if method == "GET" and attempt < 3:
                     time.sleep(2 ** attempt)
                     continue
                 raise RunnerError(f"GitHub API connection failed: {exc}") from exc
@@ -187,7 +188,7 @@ class GitHubActionsClient:
             candidates = []
             for run in self._list_runs():
                 created = datetime.fromisoformat(run["created_at"].replace("Z", "+00:00"))
-                if run.get("event") == "repository_dispatch" and run.get("name") == f"Task {task_id}" and created >= started:
+                if run.get("event") == "repository_dispatch" and run.get("display_title") == f"Task {task_id}" and created >= started:
                     candidates.append(run)
             if len(candidates) > 1:
                 raise RunnerError("Multiple workflow runs match this task_id; refusing ambiguous correlation")
