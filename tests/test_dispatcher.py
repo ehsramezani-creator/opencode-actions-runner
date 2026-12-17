@@ -91,6 +91,15 @@ class RetrievalTests(unittest.TestCase):
             self.assertEqual(payload["event_type"], "task.requested")
             self.assertEqual(payload["client_payload"]["task_id"], "task-test-001")
 
+    def test_dispatch_generates_task_id_when_missing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            client = self.client(directory)
+            payload = task()
+            del payload["task_id"]
+            with patch.object(client, "_request", return_value=(b"", {})):
+                state = client.dispatch(payload)
+            self.assertRegex(state["task_id"], r"^task-[0-9a-f]{32}$")
+
     def test_run_matching_requires_exact_name_and_event(self):
         with tempfile.TemporaryDirectory() as directory:
             client = self.client(directory)
@@ -132,6 +141,27 @@ class RetrievalTests(unittest.TestCase):
             with patch.object(client, "_request", side_effect=responses):
                 result = client.retrieve_result({"id": 42, "status": "completed"}, "task-test-001")
             self.assertEqual(result["status"], "succeeded")
+
+    def test_corrupt_artifact_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            client = self.client(directory)
+            responses = [
+                (b'{"artifacts":[{"id":9,"name":"task-result-42","expired":false}]}', {}),
+                (b"not-a-zip", {}),
+            ]
+            with patch.object(client, "_request", side_effect=responses):
+                with self.assertRaises(RunnerError):
+                    client.retrieve_result({"id":42,"status":"completed"}, "task-test-001")
+
+    def test_api_failure_is_reported_without_token(self):
+        with tempfile.TemporaryDirectory() as directory:
+            client = self.client(directory)
+            import urllib.error
+            error = urllib.error.HTTPError("url", 401, "Unauthorized", {}, io.BytesIO(b"bad token"))
+            with patch("urllib.request.urlopen", side_effect=error):
+                with self.assertRaises(RunnerError) as caught:
+                    client._request("GET", "/probe")
+            self.assertNotIn("test-token", str(caught.exception))
 
     def test_missing_artifact_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
