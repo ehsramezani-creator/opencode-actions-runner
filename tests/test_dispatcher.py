@@ -157,7 +157,7 @@ class RetrievalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             client = self.client(directory)
             state = {"task_id": "task-test-001", "dispatch_started_at": "2026-01-01T00:00:00+00:00"}
-            run = {"id": 42, "event": "repository_dispatch", "name": "Task task-test-001",
+            run = {"id": 42, "event": "repository_dispatch", "display_title": "Task task-test-001",
                    "created_at": "2026-01-01T00:00:01Z"}
             with patch.object(client, "_list_runs", return_value=[run, dict(run, id=43)]):
                 with self.assertRaises(RunnerError):
