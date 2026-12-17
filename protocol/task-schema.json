@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ehsramezani-creator/opencode-actions-runner/blob/main/protocol/task-schema.json",
+  "title": "OpenCode Actions Runner Protocol",
+  "description": "Schemas for repository_dispatch task requests and runner results.",
+  "$defs": {
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "source_repository", "source_ref", "profile"],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+        },
+        "source_repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+          "description": "Public GitHub repository to check out."
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "profile": {
+          "type": "string",
+          "enum": ["python-unittest", "python-pytest"]
+        },
+        "working_directory": {
+          "type": "string",
+          "default": ".",
+          "description": "Relative directory inside the checked-out source repository."
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": ["status", "duration_seconds"],
+      "properties": {
+        "task_id": {"type": "string"},
+        "status": {"type": "string", "enum": ["succeeded", "failed"]},
+        "exit_code": {"type": "integer"},
+        "profile": {"type": "string"},
+        "source_repository": {"type": "string"},
+        "source_ref": {"type": "string"},
+        "duration_seconds": {"type": "number"},
+        "output": {"type": "string"},
+        "error": {"type": "string"}
+      }
+    }
+  },
+  "oneOf": [
+    {"$ref": "#/$defs/task"},
+    {"$ref": "#/$defs/result"}
+  ]
+}
