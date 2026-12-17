@@ -15,6 +15,8 @@ jobs:
   run-task:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      ALLOWED_SOURCE_REPOSITORIES: ${{ vars.ALLOWED_SOURCE_REPOSITORIES }}
     steps:
       - name: Checkout runner
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -27,9 +29,11 @@ jobs:
           python-version: "3.12"
 
       - name: Validate task request
+        id: validate
         run: python runner/execute.py --validate-only
 
-      - name: Checkout source repository
+      - name: Checkout allowlisted source repository
+        if: steps.validate.outcome == 'success'
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: ${{ github.event.client_payload.source_repository }}
@@ -38,11 +42,12 @@ jobs:
           persist-credentials: false
 
       - name: Install pytest when requested
-        if: ${{ github.event.client_payload.profile == 'python-pytest' }}
+        if: steps.validate.outcome == 'success' && github.event.client_payload.profile == 'python-pytest'
         run: python -m pip install --disable-pip-version-check pytest
 
       - name: Execute task
         id: execute
+        if: steps.validate.outcome == 'success'
         continue-on-error: true
         env:
           SOURCE_DIR: source
@@ -58,5 +63,5 @@ jobs:
           retention-days: 7
 
       - name: Mark failed execution
-        if: steps.execute.outcome == 'failure'
+        if: always() && (steps.validate.outcome == 'failure' || steps.execute.outcome == 'failure')
         run: exit 1
