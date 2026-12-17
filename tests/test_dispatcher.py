@@ -139,6 +139,20 @@ class RetrievalTests(unittest.TestCase):
             self.assertEqual(found["id"], 42)
             self.assertEqual(state["workflow_run_id"], 42)
 
+    def test_wait_for_run_timeout_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            client = self.client(directory)
+            state = {"task_id": "task-test-001", "dispatch_started_at": "2026-01-01T00:00:00+00:00"}
+            with patch.object(client, "_list_runs", return_value=[]):
+                with self.assertRaisesRegex(RunnerError, "Timed out waiting for workflow run"):
+                    client.wait_for_run(state, timeout=0)
+
+    def test_wait_for_completion_timeout_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            client = self.client(directory)
+            with self.assertRaisesRegex(RunnerError, "Timed out waiting for workflow run"):
+                client.wait_for_completion({"id": 42}, timeout=0)
+
     def test_duplicate_run_match_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             client = self.client(directory)
