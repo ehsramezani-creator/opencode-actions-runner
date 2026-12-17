@@ -48,7 +48,7 @@ jobs:
           }
           with open("runner-result.json", "w", encoding="utf-8") as f:
               json.dump(result, f, indent=2)
-              f.write("\\n")
+              f.write("\n")
           PY
 
       - name: Validate task request
@@ -100,7 +100,7 @@ jobs:
           }
           with open("runner-result.json", "w", encoding="utf-8") as f:
               json.dump(result, f, indent=2)
-              f.write("\\n")
+              f.write("\n")
           PY
 
       - name: Upload execution result
