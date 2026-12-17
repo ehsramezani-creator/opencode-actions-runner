@@ -6,6 +6,7 @@ Actions: read and Contents: write permission on the runner repository.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import time
@@ -67,7 +68,7 @@ def validate_result(result: Any, expected_task_id: str, expected_run_id: int) ->
     if result.get("status") not in RESULT_STATUSES:
         raise RunnerError("Result status is invalid")
     duration = result.get("duration_seconds")
-    if isinstance(duration, bool) or not isinstance(duration, (int, float)) or duration < 0:
+    if isinstance(duration, bool) or not isinstance(duration, (int, float)) or not math.isfinite(duration) or duration < 0:
         raise RunnerError("Result duration_seconds is invalid")
     if "output" in result and (not isinstance(result["output"], str) or len(result["output"]) > 30000):
         raise RunnerError("Result output is invalid or too large")
