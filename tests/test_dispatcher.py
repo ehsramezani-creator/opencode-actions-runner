@@ -59,6 +59,11 @@ class ProtocolTests(unittest.TestCase):
         result = {"task_id": "task-test-001", "status": "succeeded", "duration_seconds": 1.2}
         self.assertEqual(validate_result(result, "task-test-001", 42), result)
 
+    def test_non_finite_result_duration_rejected(self):
+        for value in (float("nan"), float("inf")):
+            with self.subTest(value=value), self.assertRaises(RunnerError):
+                validate_result({"task_id": "task-test-001", "status": "succeeded", "duration_seconds": value}, "task-test-001", 42)
+
     def test_result_task_mismatch_rejected(self):
         result = {"task_id": "another-task", "status": "succeeded", "duration_seconds": 1}
         with self.assertRaises(RunnerError):
@@ -99,6 +104,24 @@ class RetrievalTests(unittest.TestCase):
             with patch.object(client, "_request", return_value=(b"", {})):
                 state = client.dispatch(payload)
             self.assertRegex(state["task_id"], r"^task-[0-9a-f]{32}$")
+
+    def test_duplicate_task_id_is_rejected_before_dispatch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            client = self.client(directory)
+            client.state_file.write_text(json.dumps({"task_id": "task-test-001"}), encoding="utf-8")
+            with patch.object(client, "_request") as request:
+                with self.assertRaises(RunnerError):
+                    client.dispatch(task())
+            request.assert_not_called()
+
+    def test_dispatch_post_is_not_retried_after_uncertain_network_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            client = self.client(directory)
+            import urllib.error
+            with patch("urllib.request.urlopen", side_effect=urllib.error.URLError("connection lost")) as request, patch("dispatcher.client.time.sleep"):
+                with self.assertRaises(RunnerError):
+                    client._request("POST", "/dispatches", {"event_type": "task.requested"})
+            self.assertEqual(request.call_count, 1)
 
     def test_run_matching_requires_exact_name_and_event(self):
         with tempfile.TemporaryDirectory() as directory:
