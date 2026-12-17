@@ -148,9 +148,11 @@ class GitHubActionsClient:
         os.replace(temporary, self.state_file)
 
     def dispatch(self, task: dict[str, Any]) -> dict[str, Any]:
-        validate_task(task)
-        if "task_id" not in task or not task["task_id"]:
+        if not isinstance(task, dict):
+            raise RunnerError("Task must be a JSON object")
+        if not task.get("task_id"):
             task["task_id"] = generate_task_id()
+        validate_task(task)
         # A run-name embeds the unique ID, allowing an unambiguous lookup after
         # repository_dispatch (whose API response intentionally has no run ID).
         started = datetime.now(timezone.utc).isoformat()
