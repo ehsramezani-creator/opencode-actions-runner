@@ -33,6 +33,7 @@ jobs:
         run: python runner/execute.py --validate-only
 
       - name: Checkout allowlisted source repository
+        id: source
         if: steps.validate.outcome == 'success'
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -42,6 +43,7 @@ jobs:
           persist-credentials: false
 
       - name: Install pytest when requested
+        id: install
         if: steps.validate.outcome == 'success' && github.event.client_payload.profile == 'python-pytest'
         run: python -m pip install --disable-pip-version-check pytest
 
@@ -53,6 +55,30 @@ jobs:
           SOURCE_DIR: source
         run: python runner/execute.py
 
+      - name: Record checkout or setup failure
+        if: always() && steps.validate.outcome == 'success' && steps.execute.outcome == 'skipped' && (steps.source.outcome == 'failure' || steps.install.outcome == 'failure')
+        env:
+          TASK_ID: ${{ github.event.client_payload.task_id }}
+          SOURCE_REPOSITORY: ${{ github.event.client_payload.source_repository }}
+          SOURCE_REF: ${{ github.event.client_payload.source_ref }}
+          PROFILE: ${{ github.event.client_payload.profile }}
+        run: |
+          python - <<'PY'
+          import json, os
+          result = {
+              "task_id": os.environ["TASK_ID"],
+              "source_repository": os.environ["SOURCE_REPOSITORY"],
+              "source_ref": os.environ["SOURCE_REF"],
+              "profile": os.environ["PROFILE"],
+              "status": "failed",
+              "duration_seconds": 0,
+              "error": "Source checkout or dependency setup failed before task execution."
+          }
+          with open("runner-result.json", "w", encoding="utf-8") as f:
+              json.dump(result, f, indent=2)
+              f.write("\\n")
+          PY
+
       - name: Upload execution result
         if: always()
         uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08
@@ -63,5 +89,5 @@ jobs:
           retention-days: 7
 
       - name: Mark failed execution
-        if: always() && (steps.validate.outcome == 'failure' || steps.execute.outcome == 'failure')
+        if: always() && (steps.validate.outcome == 'failure' || steps.source.outcome == 'failure' || steps.install.outcome == 'failure' || steps.execute.outcome == 'failure')
         run: exit 1
