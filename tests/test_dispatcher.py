@@ -175,6 +175,27 @@ class RetrievalTests(unittest.TestCase):
             self.assertEqual(stored["status"], "completed")
             self.assertEqual(stored["workflow_conclusion"], "success")
 
+    def test_wait_for_completion_uses_latest_job_timestamp_when_run_omits_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            client = self.client(directory)
+            state = {"task_id": "task-test-001", "status": "in_progress"}
+            completed = {"id": 42, "status": "completed", "conclusion": "failure"}
+            jobs = {"jobs": [
+                {"status": "completed", "completed_at": "2026-12-18T18:00:02Z"},
+                {"status": "completed", "completed_at": "2026-12-18T18:00:05Z"},
+                {"status": "in_progress", "completed_at": None},
+            ]}
+            responses = [
+                (json.dumps(completed).encode(), {}),
+                (json.dumps(jobs).encode(), {}),
+            ]
+            with patch.object(client, "_request", side_effect=responses):
+                result = client.wait_for_completion({"id": 42}, timeout=1, state=state)
+            self.assertEqual(result["completed_at"], "2026-12-18T18:00:05Z")
+            self.assertEqual(state["completed_at"], "2026-12-18T18:00:05Z")
+            stored = json.loads(client.state_file.read_text(encoding="utf-8"))["tasks"]["task-test-001"]
+            self.assertEqual(stored["completed_at"], "2026-12-18T18:00:05Z")
+
     def test_record_result_persists_result_status_and_checks_task_id(self):
         with tempfile.TemporaryDirectory() as directory:
             client = self.client(directory)
