@@ -56,6 +56,24 @@ jobs:
         if: steps.self_tests.outcome == 'success'
         run: python runner/execute.py --validate-only
 
+      - name: Record task validation failure
+        if: always() && steps.self_tests.outcome == 'success' && steps.validate.outcome == 'failure'
+        env:
+          TASK_ID: ${{ github.event.client_payload.task_id }}
+        run: |
+          python - <<'PY'
+          import json, os
+          result = {
+              "task_id": os.environ.get("TASK_ID") or None,
+              "status": "failed",
+              "duration_seconds": 0,
+              "error": "Task validation failed before source checkout or execution."
+          }
+          with open("runner-result.json", "w", encoding="utf-8") as f:
+              json.dump(result, f, indent=2)
+              f.write("\\n")
+          PY
+
       - name: Checkout allowlisted source repository
         id: source
         if: steps.validate.outcome == 'success'
