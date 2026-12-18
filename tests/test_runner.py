@@ -179,7 +179,10 @@ class RunnerAcceptanceTests(unittest.TestCase):
             outside = Path(directory) / "outside"
             root.mkdir()
             outside.mkdir()
-            (root / "escape").symlink_to(outside, target_is_directory=True)
+            try:
+                (root / "escape").symlink_to(outside, target_is_directory=True)
+            except OSError as exc:
+                self.skipTest(f"symlink creation is unavailable: {exc}")
             event_path = self.make_event(directory, self.valid_payload(working_directory="escape"))
             with patch.dict(os.environ, {
                 "GITHUB_EVENT_PATH": str(event_path),
