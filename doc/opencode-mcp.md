@@ -1,5 +1,79 @@
 # راهنمای اتصال OpenCode به Actions Runner از طریق MCP
 
+## چک‌لیست راه‌اندازی و فعال‌سازی
+
+این چک‌لیست ترتیب استاندارد شروع کار را مشخص می‌کند. مراحل را به‌ترتیب انجام دهید و وضعیت هر مرحله را جداگانه ثبت کنید؛ «اتصال سرور» به معنی «پذیرش کامل ابزار» نیست.
+
+### مرحله ۱ ـ آماده‌سازی محیط
+
+- [ ] مخزن در مسیر محلی موجود و روی شاخه توسعه dev باشد.
+- [ ] نسخه OpenCode و Python بررسی شود؛ نسخه‌های ثبت‌شده در محیط فعلی کاربر OpenCode CLI 2.5.1 و Python 3.14.7 هستند.
+- [ ] از مسیر مخزن، آزمون‌های محلی اجرا شوند: python -m unittest discover -s tests -v.
+- [ ] پیش‌نیاز GitHub CLI یا Token محیطی و دسترسی لازم به مخزن Runner تأیید شود.
+- [ ] مخزن منبع موردنظر در ALLOWED_SOURCE_REPOSITORIES مجاز باشد.
+
+### مرحله ۲ ـ پیکربندی MCP
+
+1. فایل تنظیمات $HOME\.config\opencode\opencode.json را پیش از تغییر backup بگیرید.
+2. سرور actions-runner را زیر mcp.servers اضافه کنید؛ تنظیمات سرورهای دیگر مانند browse را حذف یا بازنویسی نکنید.
+3. مقدار cwd باید مسیر واقعی مخزن محلی باشد.
+4. command باید Python قابل‌دسترسی در همان محیط OpenCode را اجرا کند: -m dispatcher.mcp_server.
+5. Token واقعی را داخل JSON، مخزن یا فایل State قرار ندهید؛ فقط از {env:GITHUB_TOKEN} استفاده کنید.
+6. مسیر State را مشخص کنید؛ مسیر پیش‌فرض پیشنهادی در این راهنما .opencode-actions-state.json در ریشه مخزن است.
+
+### مرحله ۳ ـ شروع OpenCode با احراز هویت
+
+OpenCode باید از همان نشست PowerShellای شروع شود که Token در محیط آن تنظیم شده است:
+
+```powershell
+Set-Location "$HOME\Documents\GitHub\opencode-actions-runner"
+$env:GITHUB_TOKEN = (gh auth token).Trim()
+opencode
+```
+
+تا وقتی OpenCode از این نشست اجرا می‌شود، متغیر محیطی در اختیار فرایند آن خواهد بود. پس از خروج از OpenCode، Token را از نشست پاک کنید:
+
+```powershell
+Remove-Item Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
+```
+
+اگر OpenCode را از قبل در یک نشست دیگر اجرا کرده‌اید، آن فرایند متغیر جدید را به ارث نمی‌برد؛ OpenCode را از نشست احراز هویت‌شده دوباره شروع کنید.
+
+### مرحله ۴ ـ بررسی اتصال و ابزارها
+
+در PowerShell جداگانه، opencode mcp list را اجرا کنید. باید actions-runner با وضعیت connected دیده شود. این بررسی فقط راه‌اندازی MCP Server را اثبات می‌کند.
+
+سپس در نشست تعاملی OpenCode، بدون فراخوانی ابزار، بخواهید نام ابزارهای قابل‌دسترسی از actions-runner را فهرست کند. باید دقیقاً این دو ابزار دیده شوند:
+
+- dispatch_python_task
+- get_python_task_result
+
+اگر سرور connected است اما ابزارها دیده نمی‌شوند، هنوز به مرحله Dispatch نروید؛ ابتدا خروجی خطا و پیکربندی ابزارها را بررسی کنید.
+
+### مرحله ۵ ـ آزمون عملی کنترل‌شده
+
+این مرحله فقط پس از تأیید صریح کاربر برای ایجاد GitHub Actions Run انجام می‌شود:
+
+1. یک Task کوچک و مستقل با منبع و ref مجاز و یکی از دو profile ثابت انتخاب کنید.
+2. OpenCode باید dispatch_python_task را یک‌بار فراخوانی و task_id برگشتی را نگهداری کند.
+3. برای پیگیری فقط get_python_task_result را با همان task_id فراخوانی کنید؛ در وضعیت غیرنهایی بعداً poll کنید.
+4. پس از دریافت نتیجه، تطبیق task_id، workflow_run_id و وضعیت Result را بررسی کنید.
+5. از OpenCode بخواهید بر مبنای همان Result درخواست اصلی را ادامه دهد.
+6. شناسه Task، Run، وضعیت نهایی و شواهد نتیجه را در اسناد ثبت کنید.
+
+**هشدار:** فراخوانی dispatch_python_task یک عملیات واقعی GitHub Actions است و می‌تواند زمان Runner مصرف کند. صرف اتصال MCP یا درخواست «فهرست ابزارها» نباید هیچ Task یا Workflow ایجاد کند. ابزار لغو یا اجرای Shell دلخواه در این MCP ارائه نشده است.
+
+### وضعیت راه‌اندازی فعلی در محیط ثبت‌شده
+
+در 2026-12-18 کاربر گزارش کرد خروجی opencode mcp list چنین بود:
+
+- actions-runner — connected
+- browse — connected
+
+بنابراین اتصال سرور تأیید شده است؛ اما فهرست‌شدن ابزارها در نشست تعاملی، Dispatch واقعی، دریافت Artifact از ابزار MCP و ادامه همان درخواست هنوز مراحل پذیرش بعدی هستند.
+
+---
+
 ## وضعیت و محدوده
 
 اتصال به‌صورت یک MCP Server محلی با انتقال stdio پیاده‌سازی شده است: `dispatcher/mcp_server.py`. این Server از Dispatcher موجود استفاده می‌کند و دو ابزار محدود ارائه می‌دهد:
