@@ -101,3 +101,43 @@
 - `doc/README.md` فقط معرفی، معماری، استفاده و وضعیت کلی را توضیح می‌دهد.
 - `doc/ROADMAP.md` فقط قابلیت‌های خارج از MVP را نگه می‌دارد.
 - هیچ موردی صرفاً به دلیل نوشته‌شدن کد، آزمون یا Workflow، «اجرا و تأییدشده» تلقی نمی‌شود.
+
+
+## 10. Group 2 — اثبات واقعی GitHub Actions (2026-12-18)
+
+این بخش فقط مواردی را ثبت می‌کند که اجرای واقعی آن‌ها مشاهده شده است. ایجاد Artifact به‌تنهایی به معنی بررسی محتوای آن نیست.
+
+### پیکربندی و اجراهای موفق
+
+- [x] بررسی مستقیم مقدار `ALLOWED_SOURCE_REPOSITORIES`؛ مقدار شامل `ehsramezani-creator/opencode-actions-lab` بود.
+- [x] ارسال واقعی رویدادهای `repository_dispatch` به Workflow مخزن Runner.
+- [x] اجرای موفق پروفایل `python-unittest`: Run ID `50338474017`، Job ID `155284435713`، Artifact `task-result-50338474017` (ID `17244644865`). نتیجه بررسی‌شده: `succeeded`، exit code برابر 0؛ یک تست موفق.
+- [x] اجرای موفق پروفایل `python-pytest`: Run ID `50338484466`، Job ID `155284471378`، Artifact `task-result-50338484466` (ID `17243789432`). نتیجه بررسی‌شده: `succeeded`، exit code برابر 0؛ یک تست موفق.
+- [x] دریافت و بررسی Artifactهای دو اجرای موفق؛ محتوای `runner-result.json` با پروفایل و نتیجه اجرا تطبیق داشت.
+
+### اجرای واقعی مسیرهای شکست
+
+پنج رویداد واقعی ارسال شدند و هر پنج Workflow با وضعیت `completed / failure` پایان یافتند:
+
+| سناریو | Task ID | Run ID | Job ID | Artifact |
+|---|---|---:|---:|---|
+| شکست تست — unittest | `group2-fail-unittest-20261218163228` | `50339126706` | `155286656492` | `task-result-50339126706` — 548 bytes |
+| شکست تست — pytest | `group2-fail-pytest-20261218163228` | `50339134252` | `155286681490` | `task-result-50339134252` — 597 bytes |
+| payload نامعتبر | `group2-invalid-payload-20261218163228` | `50339137682` | `155286692136` | `task-result-50339137682` — 260 bytes |
+| خطای checkout | `group2-checkout-failure-20261218163228` | `50339137336` | `155286691117` | `task-result-50339137336` — 361 bytes |
+| timeout | `group2-timeout-20261218163228` | `50339141240` | `155286705593` | `task-result-50339141240` — 403 bytes |
+
+مشاهدات مراحل:
+- در payload نامعتبر، مرحله Validate شکست خورد و checkout و اجرای Task اجرا نشدند.
+- در checkout failure، اعتبارسنجی موفق و checkout مخزن منبع ناموفق شد؛ مرحله ثبت خطای setup موفق بود.
+- در دو سناریوی شکست تست، مراحل اجرای Task و بارگذاری Artifact اجرا شدند و Workflow در مرحله نهایی Mark failed execution ناموفق شد.
+- در سناریوی timeout، Job در نهایت failure شد و Artifact تولید شد؛ اما مرحله Execute task در نمای Steps با conclusion برابر success نمایش داده شد. بنابراین تا بررسی محتوای Result، نمی‌توان ادعا کرد Runner وضعیت `timed_out` را ثبت کرده است.
+
+### مرز تکمیل
+
+- [x] اجرای واقعی دو پروفایل موفق و بررسی Result/Artifact آن‌ها.
+- [x] اجرای واقعی چهار مسیر شکست و یک اجرای timeout تا پایان Workflow؛ مشاهده وضعیت نهایی و وجود Artifact.
+- [ ] بررسی محتوای `runner-result.json` در پنج Artifact ناموفق.
+- [ ] تأیید اینکه Artifact اجرای timeout دارای وضعیت `timed_out` است و نه صرفاً `failed`.
+
+**تذکر:** این سوابق اثبات اجرای مستقل GitHub Actions هستند؛ آن‌ها به‌تنهایی تکمیل Dispatcher، Result Retrieval در کد محصول، اتصال OpenCode یا End-to-End را اثبات نمی‌کنند.
