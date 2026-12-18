@@ -34,8 +34,8 @@
 | Dispatcher و Result Retrieval | در شاخه `mvp/dispatcher-retrieval` موجود و در PR #1 پیشنهاد شده؛ PR #1 باز و Draft است و هنوز در `main` ادغام نشده |
 | آزمون محلی | یک اجرای ثبت‌شده از `python -m unittest discover -s tests -v`: تعداد 33 آزمون، همگی موفق؛ یک ResourceWarning هنگام cleanup پاسخ HTTP 401 گزارش شد |
 | آزمون‌های افزوده‌شده در PR #2 | 9 آزمون متمرکز Runner به مخزن اضافه شده‌اند؛ اجرای مجدد مجموعه یکپارچه روی وضعیت فعلی `main` در شواهد موجود ثبت نشده |
-| Repository Variable `ALLOWED_SOURCE_REPOSITORIES` | وجود متغیر و مقدار نمونه از تصویر کاربر در 2026-12-18 تأیید شده؛ خواندن مستقیم مقدار و کارکرد آن در اجرای واقعی تأیید نشده |
-| GitHub Actions live runs / Artifacts | اجرای واقعی و Artifact قابل بازیابی هنوز اثبات نشده؛ در بازبینی قبلی تعداد Workflow Runs صفر بود |
+| Repository Variable `ALLOWED_SOURCE_REPOSITORIES` | مقدار دقیق `ehsramezani-creator/opencode-actions-lab` مستقیماً بررسی شد؛ checkout منبع در اجرای واقعی موفق بود |
+| GitHub Actions live runs / Artifacts | اجرای واقعی هر دو پروفایل موفق و پنج سناریوی ناموفق اجرا شدند؛ Artifactهای موفق بررسی شده‌اند. Artifactهای سناریوهای ناموفق هنوز از نظر محتوای `runner-result.json` کامل بررسی نشده‌اند |
 | OpenCode integration و E2E | اثبات نشده |
 
 **تفسیر:** موارد بالا نباید با هم ادغام شوند. «کد نوشته شده»، «آزمون محلی اجرا شده»، «تنظیمات پیکربندی شده» و «Workflow واقعی پذیرفته شده» چهار نوع شاهد متفاوت‌اند.
@@ -54,14 +54,18 @@
 
 ### مرحله ۲ — اثبات مستقل GitHub Actions
 
-- [ ] تأیید مقدار واقعی `ALLOWED_SOURCE_REPOSITORIES` در تنظیمات مخزن.
-- [ ] ارسال یک `repository_dispatch` واقعی با Task معتبر به Workflow موجود در شاخه پیش‌فرض.
-- [ ] اجرای موفق پروفایل `python-unittest`.
-- [ ] اجرای موفق پروفایل `python-pytest`.
-- [ ] آزمایش شکست تست، ورودی نامعتبر، خطای checkout و timeout.
-- [ ] بررسی Result و Artifact واقعی؛ ثبت Run ID، Task ID و شواهد هر سناریو.
+موارد زیر در 2026-12-18 با اجرای واقعی GitHub Actions انجام شدند:
+- [x] تأیید مستقیم مقدار `ALLOWED_SOURCE_REPOSITORIES`.
+- [x] ارسال `repository_dispatch` واقعی به Workflow شاخه پیش‌فرض.
+- [x] اجرای موفق پروفایل `python-unittest`.
+- [x] اجرای موفق پروفایل `python-pytest`.
+- [x] اجرای سناریوهای شکست تست، payload نامعتبر، خطای checkout و timeout.
 
-**معیار پذیرش:** سناریوهای موفق و ناموفق واقعاً اجرا شوند و Result/Artifact هر Run قابل بررسی باشد.
+موارد باقی‌مانده:
+- [ ] بررسی محتوای `runner-result.json` داخل Artifact هر پنج اجرای ناموفق؛ به‌ویژه تأیید اینکه سناریوی timeout با وضعیت `timed_out` ثبت شده است.
+- [ ] ثبت نتیجه اعتبارسنجی محتوای Artifactهای ناموفق.
+
+**معیار پذیرش:** همه Result/Artifactها بررسی و وضعیت timeout از محتوای Result تأیید شود.
 
 ### مرحله ۳ — پذیرش Task Dispatcher
 
@@ -132,5 +136,7 @@
 | 2026-12-18 | PR #2 با squash در `main` ادغام شد؛ merge commit: `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc`. |
 | 2026-12-18 | PR #2 شامل اصلاح اعتبارسنجی traversal در Runner، آزمون‌های regression Runner و self-test های Runner در Workflow شاخه پیش‌فرض است. این ادغام به‌تنهایی اجرای Workflow را ثابت نمی‌کند. |
 | 2026-12-18 | اجرای محلی ثبت‌شده: 33 آزمون موفق؛ یک ResourceWarning مرتبط با cleanup پاسخ HTTP 401. |
-| 2026-12-18 | متغیر allowlist از تصویر کاربر تأیید شد؛ کارکرد زنده آن هنوز آزمایش نشده است. |
+| 2026-12-18 | مقدار allowlist مستقیماً بررسی شد و checkout مخزن مجاز در اجرای واقعی موفق بود. |
 | 2026-12-18 | PR #1 همچنان باز و Draft است؛ کد Dispatcher/Result Retrieval آن هنوز در `main` ادغام نشده است. |
+
+| 2026-12-18 | Group 2: دو پروفایل unittest و pytest با موفقیت اجرا شدند؛ پنج سناریوی ناموفق نیز اجرا و مسیرهای شکست Workflow مشاهده شدند. بررسی محتوای Artifactهای ناموفق و تأیید دقیق timeout همچنان باز است. جزئیات Run IDها در `jobdone.md` ثبت شده است. |
