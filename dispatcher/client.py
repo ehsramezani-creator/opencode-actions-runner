@@ -125,13 +125,17 @@ class GitHubActionsClient:
                 with urllib.request.urlopen(request, timeout=30) as response:
                     return response.read(), dict(response.headers.items())
             except urllib.error.HTTPError as exc:
-                body = exc.read().decode("utf-8", errors="replace")[:1000]
-                if method == "GET" and exc.code in (403, 429, 500, 502, 503, 504) and attempt < 3:
-                    retry = exc.headers.get("Retry-After")
-                    delay = min(30, int(retry)) if retry and retry.isdigit() else 2 ** attempt
+                try:
+                    body = exc.read().decode("utf-8", errors="replace")[:1000]
+                    status_code = exc.code
+                    retry_after = exc.headers.get("Retry-After")
+                finally:
+                    exc.close()
+                if method == "GET" and status_code in (403, 429, 500, 502, 503, 504) and attempt < 3:
+                    delay = min(30, int(retry_after)) if retry_after and retry_after.isdigit() else 2 ** attempt
                     time.sleep(delay)
                     continue
-                raise RunnerError(f"GitHub API {exc.code}: {body}") from exc
+                raise RunnerError(f"GitHub API {status_code}: {body}") from exc
             except (urllib.error.URLError, TimeoutError) as exc:
                 # Never automatically retry a write: a lost response could hide a successful dispatch.
                 if method == "GET" and attempt < 3:
