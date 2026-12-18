@@ -1,166 +1,219 @@
-# راهنمای اتصال OpenCode به Actions Runner از طریق MCP
+# چک‌لیست عملیاتی OpenCode Actions Runner از طریق MCP
 
-این راهنما وضعیت عملی تأییدشده در محیط Windows کاربر را ثبت می‌کند. نکته اصلی احراز هویت این است که **توکن را به محیط فرایند MCP می‌رسانیم، نه اینکه فرض کنیم سرویس پس‌زمینه OpenCode محیط PowerShell فعلی را به ارث می‌برد.**
+این سند برای **آماده‌سازی و استفاده روزمره** از ابزار است. در هر نوبت کاری، مراحل را به‌ترتیب انجام دهید و تا وقتی مرحله‌ای موفق نشده، به مرحله بعد نروید.
 
-## معماری احراز هویت تأییدشده
+سوابق پیاده‌سازی، آزمون‌های تاریخی و شناسه اجرای آزمایشی در این سند نگهداری نمی‌شوند؛ مرجع آن‌ها [jobdone.md](jobdone.md) است. محدوده و کارهای باقی‌مانده MVP نیز فقط در [MVP.md](MVP.md) نگهداری می‌شود.
 
-مسیر راه‌اندازی موفق:
+---
 
-`OpenCode (standalone) → MCP stdio → actions-runner-mcp.cmd → gh auth token → Python MCP server`
+## چک‌لیست شروع کار
 
-Wrapper محلی در این مسیر قرار دارد:
+### 1. بررسی محیط محلی
 
-`%LOCALAPPDATA%\OpenCode\actions-runner-mcp.cmd`
-
-رفتار تأییدشده Wrapper:
-
-1. هنگام شروع فرایند MCP، دستور `gh auth token` را اجرا می‌کند.
-2. توکن را برای فرایند Python که MCP server را اجرا می‌کند در محیط فرایند قرار می‌دهد.
-3. توکن را در فایل تنظیمات OpenCode، مخزن یا State ذخیره نمی‌کند.
-4. مقدار توکن را در خروجی یا log چاپ نمی‌کند.
-
-**مهم:** این Wrapper خارج از مخزن Git قرار دارد و محتوای آن در این سند بازنویسی یا حدس زده نشده است. اگر لازم شد Wrapper را تغییر دهیم، ابتدا باید نسخه محلی واقعی آن بررسی شود. مسیر و رفتار بالا بر اساس اجرای موفق ثبت‌شده است.
-
-## 1. پیش‌نیازها
-
-- مخزن `ehsramezani-creator/opencode-actions-runner` در مسیر محلی موجود و روی شاخه `dev` باشد.
-- Python و OpenCode CLI در محیط محلی قابل اجرا باشند.
-- GitHub CLI نصب و احراز هویت شده باشد؛ `gh auth status` باید حساب موردنظر را تأیید کند.
-- حساب/توکن GitHub مجوزهای لازم برای dispatch و خواندن Workflow Run و Artifact در مخزن Runner را داشته باشد.
-- مخزن منبع در Repository Variable با نام `ALLOWED_SOURCE_REPOSITORIES` مجاز باشد.
-- نسخه‌های ثبت‌شده در آزمون موفق: OpenCode CLI `2.5.1` و Python `3.14.7`.
-
-برای دریافت نسخه به‌روز مخزن، در PowerShell:
+در PowerShell 7 اجرا کنید:
 
 ```powershell
+$ErrorActionPreference = "Stop"
+
 Set-Location "$HOME\Documents\GitHub\opencode-actions-runner"
-git switch dev
-git pull --ff-only origin dev
+
+git status --short --branch
 python --version
 opencode --version
 gh auth status
 ```
 
-## 2. پیکربندی MCP در OpenCode
+- [ ] مسیر، مخزن و شاخه موردنظر درست است.
+- [ ] Python و OpenCode CLI اجرا می‌شوند.
+- [ ] GitHub CLI حساب موردنظر را احراز هویت‌شده نشان می‌دهد.
+- [ ] حساب GitHub دسترسی لازم به مخزن Runner و GitHub Actions را دارد.
 
-فایل تنظیمات استفاده‌شده:
+اگر `gh auth status` شکست خورد، ادامه ندهید؛ ابتدا ورود GitHub CLI را اصلاح کنید.
 
-`$HOME\.config\opencode\opencode.json`
+### 2. بررسی Wrapper و احراز هویت MCP
 
-پیش از ویرایش از فایل پشتیبان بگیرید. تنظیمات سرورهای دیگر مانند `browse` را حفظ کنید.
+Wrapper محلی باید در این مسیر وجود داشته باشد:
 
-نمونه بخش `actions-runner`؛ مسیر واقعی Wrapper و مخزن محلی را جایگزین کنید:
+`%LOCALAPPDATA%\OpenCode\actions-runner-mcp.cmd`
 
-```json
-{
-  "mcp": {
-    "servers": {
-      "actions-runner": {
-        "type": "local",
-        "command": [
-          "C:\\Users\\YOUR_USER\\AppData\\Local\\OpenCode\\actions-runner-mcp.cmd"
-        ],
-        "cwd": "C:\\Users\\YOUR_USER\\Documents\\GitHub\\opencode-actions-runner",
-        "environment": {
-          "OPENCODE_ACTIONS_RUNNER_REPOSITORY": "ehsramezani-creator/opencode-actions-runner",
-          "OPENCODE_ACTIONS_STATE_FILE": ".opencode-actions-state.json"
-        },
-        "timeout": 30000
-      }
-    }
-  }
+این فایل خارج از مخزن است. آن را به Git اضافه نکنید و Token را در آن ثابت یا hard-code نکنید.
+
+رفتار مورد انتظار Wrapper:
+
+- پیش از دریافت Token، مقدار به‌ارث‌رسیده `GITHUB_TOKEN` را پاک کند.
+- Token را با `gh auth token` دریافت کند.
+- در صورت خالی یا ناموفق بودن دریافت Token، با کد خطا متوقف شود.
+- مخزن Runner را به‌عنوان working directory انتخاب کند.
+- سرور را با `python -m dispatcher.mcp_server` اجرا کند.
+- Token را چاپ نکند و در فایل تنظیمات، State یا log ننویسد.
+
+برای بررسی عملی دریافت Token، بدون راه‌اندازی MCP و بدون Dispatch، این probe را اجرا کنید:
+
+```powershell
+$ErrorActionPreference = "Stop"
+
+$wrapper = Join-Path $env:LOCALAPPDATA "OpenCode\actions-runner-mcp.cmd"
+if (-not (Test-Path -LiteralPath $wrapper)) {
+    throw "MCP wrapper not found: $wrapper"
+}
+
+$env:MCP_TOKEN_PROBE = "1"
+try {
+    & $wrapper
+    $probeExitCode = $LASTEXITCODE
+}
+finally {
+    Remove-Item Env:\MCP_TOKEN_PROBE -ErrorAction SilentlyContinue
+}
+
+if ($probeExitCode -ne 0) {
+    throw "MCP token probe failed with exit code $probeExitCode"
 }
 ```
 
-نکات مهم:
+- [ ] خروجی شامل `MCP token check: PASS` است.
+- [ ] کد خروج صفر است.
+- [ ] خود Token در خروجی، گزارش یا پیام به دیگران کپی نشده است.
 
-- در این روش، `command` باید مستقیماً به Wrapper محلی اشاره کند، نه به `python -m dispatcher.mcp_server`.
-- نگاشت `GITHUB_TOKEN: "{env:GITHUB_TOKEN}"` را در تنظیمات قرار ندهید؛ این همان مسیری است که مشکل انتقال Token را قابل اتکا حل نکرد.
-- توکن واقعی را در JSON، فایل مخزن، State یا log قرار ندهید.
-- `cwd` باید ریشه checkout محلی مخزن Runner باشد.
-- اگر مسیر Wrapper یا Python تغییر کرده، ابتدا همان فایل محلی را بررسی کنید؛ مسیر اجرایی را حدس نزنید.
+اگر probe شکست خورد، Dispatch نکنید. ابتدا وضعیت `gh auth status`، مسیر Wrapper، مسیر Python و محتوای Wrapper را بررسی کنید. برای عیب‌یابی، Token را چاپ نکنید.
 
-## 3. راه‌اندازی OpenCode
+### 3. بررسی تنظیمات OpenCode
 
-در محیط ثبت‌شده، اجرای مستقل OpenCode با `--standalone` برای راه‌اندازی MCP استفاده شد. پس از اطمینان از اینکه `gh` احراز هویت است، از PowerShell اجرا کنید:
+فایل تنظیمات:
+
+`$HOME\.config\opencode\opencode.json`
+
+در بخش `mcp.servers.actions-runner` باید موارد زیر برقرار باشند:
+
+- [ ] `type` برابر `local` است.
+- [ ] `command` مستقیماً به `%LOCALAPPDATA%\OpenCode\actions-runner-mcp.cmd` اشاره می‌کند.
+- [ ] `cwd` ریشه checkout محلی `opencode-actions-runner` است.
+- [ ] `OPENCODE_ACTIONS_RUNNER_REPOSITORY` برابر `ehsramezani-creator/opencode-actions-runner` است.
+- [ ] `OPENCODE_ACTIONS_STATE_FILE` به فایل State محلی اشاره می‌کند؛ مقدار معمول `.opencode-actions-state.json` است.
+- [ ] هیچ `GITHUB_TOKEN` یا Token واقعی در JSON قرار نگرفته است.
+- [ ] تنظیمات MCPهای دیگر، از جمله `browse`، حفظ شده‌اند.
+
+نمونه ساختار سرور (مسیرها را با مسیر واقعی همان رایانه تطبیق دهید):
+
+```json
+{
+  "type": "local",
+  "command": [
+    "C:\\Users\\YOUR_USER\\AppData\\Local\\OpenCode\\actions-runner-mcp.cmd"
+  ],
+  "cwd": "C:\\Users\\YOUR_USER\\Documents\\GitHub\\opencode-actions-runner",
+  "environment": {
+    "OPENCODE_ACTIONS_RUNNER_REPOSITORY": "ehsramezani-creator/opencode-actions-runner",
+    "OPENCODE_ACTIONS_STATE_FILE": ".opencode-actions-state.json"
+  },
+  "timeout": 30000
+}
+```
+
+در صورت تغییر تنظیمات، پیش از ادامه فایل JSON را از نظر صحت ساختار بررسی کنید. مقادیر Token را در خروجی بررسی یا گزارش نمایش ندهید.
+
+### 4. راه‌اندازی یا راه‌اندازی مجدد OpenCode
+
+اگر OpenCode از قبل اجراست، برای بارگذاری مجدد Wrapper و تنظیمات، نشست را با `/exit` ببندید. سپس از PowerShell اجرا کنید:
 
 ```powershell
 Set-Location "$HOME\Documents\GitHub\opencode-actions-runner"
-gh auth status
 opencode --standalone
 ```
 
-در این روش Wrapper خودش هنگام شروع MCP توکن را از `gh auth token` می‌گیرد؛ لازم نیست توکن را در نشست PowerShell به `$env:GITHUB_TOKEN` کپی کنید.
+- [ ] OpenCode بدون خطای راه‌اندازی باز شده است.
 
-اگر OpenCode از قبل در حال اجراست، تغییر تنظیمات یا وضعیت احراز هویت را به فرایند قدیمی نسبت ندهید. نشست OpenCode را ببندید و از مسیر بالا دوباره اجرا کنید تا MCP server از نو راه‌اندازی شود.
+### 5. تأیید اتصال و کشف ابزارها
 
-## 4. بررسی اتصال و دسترسی واقعی به Token
-
-این بررسی‌ها را به‌ترتیب انجام دهید:
-
-1. در PowerShell اجرا کنید:
-
-   ```powershell
-   opencode mcp list
-   ```
-
-   باید `actions-runner` را `connected` نشان دهد. این فقط اتصال MCP server را ثابت می‌کند؛ به‌تنهایی وجود Token را ثابت نمی‌کند.
-
-2. در نشست تعاملی OpenCode دستور `/mcps` را اجرا کنید و اتصال `actions-runner` را بررسی کنید.
-
-3. از OpenCode بخواهید نام ابزارهای قابل‌دسترسی سرور را **بدون فراخوانی آن‌ها** فهرست کند. دو ابزار مورد انتظار:
-   - `dispatch_python_task`
-   - `get_python_task_result`
-
-4. در صورت نیاز به عیب‌یابی Token، probe احراز هویت را به‌صورت جداگانه اجرا کنید. نتیجه موفق ثبت‌شده:
-   `MCP token check: PASS; token length: 40`
-
-   طول Token صرفاً برای تأیید غیرمحرمانه ثبت شده است؛ خود Token را چاپ، کپی یا در گزارش وارد نکنید.
-
-اگر اتصال برقرار نیست، به‌ترتیب مسیر Wrapper، مجوز اجرای فایل، `cwd`، در دسترس بودن `gh` برای همان حساب Windows و خروجی خطای راه‌اندازی را بررسی کنید. اگر اتصال برقرار است ولی probe شکست می‌خورد، مشکل را در مسیر دریافت Token از `gh` یا تزریق آن به فرایند Python بررسی کنید؛ صرفاً تغییر `environment` در فایل JSON را راه‌حل قطعی فرض نکنید.
-
-## 5. ابزارها و حدود عملکرد
-
-سرور `dispatcher/mcp_server.py` فقط دو ابزار محدود ارائه می‌دهد:
-
-1. `dispatch_python_task`: ارسال Task صریح با یکی از پروفایل‌های ثابت `python-unittest` یا `python-pytest`. این ابزار یک عملیات واقعی GitHub Actions ایجاد می‌کند و `task_id` برمی‌گرداند.
-2. `get_python_task_result`: پیگیری همان Task با `task_id`، دریافت Artifact متناظر پس از پایان Workflow و اعتبارسنجی Result.
-
-این MCP ابزار اجرای Shell دلخواه، تغییر فایل مخزن یا لغو Workflow ارائه نمی‌کند. Dispatch فقط پس از درخواست و تأیید صریح کاربر انجام شود. برای polling، فقط همان `task_id` برگشتی را استفاده کنید؛ در وضعیت غیرنهایی بعداً دوباره نتیجه را بخوانید و Task جدید نسازید.
-
-## 6. آزمون عملی تأییدشده
-
-در 2026-12-18 مسیر زیر در نشست محلی OpenCode با موفقیت اجرا شد:
-
-- Wrapper محلی از `gh auth token` استفاده کرد و probe دریافت Token موفق بود؛ Token در فایل تنظیمات یا log ذخیره نشد.
-- OpenCode CLI نسخه `2.5.1` با `--standalone` اجرا شد.
-- هر دو سرور MCP یعنی `actions-runner` و `browse` متصل بودند و دو ابزار بالا در نشست تعاملی قابل مشاهده بودند.
-- `dispatch_python_task` دقیقاً یک‌بار فراخوانی شد؛ Task ID:
-  `task-33a44bfce4c84177962882bdff8f7093`
-- مشخصات درخواست: مخزن منبع `ehsramezani-creator/opencode-actions-lab`، شاخه `run` و profile برابر `python-unittest`.
-- `get_python_task_result` با همان Task ID فراخوانی شد؛ Task جدیدی ایجاد نشد.
-- Workflow Run برابر `50374211981` با وضعیت `completed/success` پایان یافت.
-- Artifact ID برابر `17261950103` و نام آن `task-result-50374211981` بود.
-- ZIP دانلودشده فقط شامل `runner-result.json` بود. SHA-256 فایل استخراج‌شده:
-  `c71ace14416223ef5c34c8a62bee5e8b87112b4adf99532b9681376f2e409a9f`
-- Result با همان Task ID و مشخصات درخواست تطبیق داشت؛ وضعیت `succeeded`، کد خروجی `0` و آزمون اجراشده موفق بود.
-
-بنابراین مشکل انتقال Token در پیکربندی آزمایش‌شده با Wrapper محلی برطرف شد و مسیر عملی OpenCode → MCP → Dispatch → دریافت و اعتبارسنجی Result اثبات شده است. این نتیجه به معنی اثبات همه روش‌های اجرای OpenCode یا هر پیکربندی دیگری نیست؛ شواهد فقط به مسیر ثبت‌شده بالا مربوط است.
-
-## 7. آزمون‌های کد
-
-اجرای محلی گزارش‌شده:
+در PowerShell، در صورت نیاز:
 
 ```powershell
-python -m unittest discover -s tests -v
+opencode mcp list
 ```
 
-نتیجه گزارش‌شده: 59 آزمون، صفر شکست و یک Skip. هفت آزمون MCP نیز موفق بودند. Skip مربوط به آزمون Symlink و محدودیت Windows با خطای `WinError 1314` بود؛ شکست آزمون محسوب نمی‌شود.
+در نشست تعاملی OpenCode:
 
-## 8. امنیت و نگهداری
+```text
+/mcps
+```
 
-- Wrapper در مسیر محلی خارج از مخزن نگهداری می‌شود؛ آن را به Git اضافه نکنید.
-- Token باید فقط در محیط فرایند MCP قرار گیرد و هرگز در config، State، فایل مخزن یا log ذخیره/چاپ نشود.
-- خروجی خطاها را پیش از اشتراک‌گذاری از نظر وجود Token یا داده حساس بررسی کنید.
-- اگر `gh auth token` ناموفق یا خالی بود، Wrapper باید از اجرای MCP بدون احراز هویت معتبر جلوگیری کند؛ Token جایگزین یا fallback ناخواسته تعریف نکنید.
-- پس از تغییر Wrapper یا مسیر راه‌اندازی، ابتدا فقط اتصال و probe را بررسی کنید. برای این بررسی‌ها نیازی به dispatch کردن Task یا ایجاد Workflow جدید نیست.
+- [ ] سرور `actions-runner` وضعیت `connected` دارد.
+- [ ] سایر MCPهای موردنیاز، مانند `browse`، همچنان متصل‌اند.
+- [ ] دو ابزار زیر در فهرست ابزارهای قابل‌دسترسی دیده می‌شوند:
+  - `dispatch_python_task`
+  - `get_python_task_result`
+
+**توجه:** وضعیت `connected` فقط اتصال سرور را تأیید می‌کند؛ به‌تنهایی دسترسی GitHub یا موفقیت Dispatch را ثابت نمی‌کند. برای احراز هویت، مرحله ۲ را ملاک قرار دهید.
+
+اگر هرکدام از موارد بالا برقرار نیست، Dispatch نکنید و مراحل ۲ تا ۴ را بررسی کنید.
+
+---
+
+## چک‌لیست اجرای یک Task
+
+### 6. بازبینی درخواست پیش از Dispatch
+
+ابزار فقط اجرای آزمون‌های Python را با پروفایل‌های ثابت پشتیبانی می‌کند. پیش از هر Dispatch، درخواست را با کاربر مرور و تأیید صریح بگیرید.
+
+پارامترهای لازم:
+
+- `source_repository`: مخزن منبع با قالب `owner/name`.
+- `source_ref`: شاخه، tag یا commit موردنظر.
+- `profile`: فقط یکی از `python-unittest` یا `python-pytest`.
+- `working_directory`: اختیاری؛ مسیر نسبی داخل checkout.
+
+کنترل‌ها:
+
+- [ ] مخزن منبع در Repository Variable با نام `ALLOWED_SOURCE_REPOSITORIES` مجاز است.
+- [ ] شاخه/ref و پروفایل دقیقاً با درخواست تطبیق دارند.
+- [ ] کاربر از ایجاد یک GitHub Actions Workflow Run آگاه است و Dispatch را صریحاً تأیید کرده است.
+
+بدون تأیید صریح کاربر، `dispatch_python_task` را فراخوانی نکنید.
+
+### 7. ارسال و ثبت Task ID
+
+پس از تأیید، فقط یک بار `dispatch_python_task` را با پارامترهای بازبینی‌شده فراخوانی کنید.
+
+- [ ] مقدار برگشتی `task_id` را دقیقاً ثبت کنید.
+- [ ] مخزن منبع، ref، profile و مخزن Runner برگشتی را بررسی کنید.
+- [ ] برای پیگیری از همان `task_id` استفاده کنید؛ Task جدید نسازید.
+
+اگر نتیجه Dispatch مبهم یا خطای ارتباطی بود، آن را کورکورانه تکرار نکنید. ممکن است درخواست در GitHub ثبت شده باشد. وضعیت GitHub Actions و State محلی را بررسی کنید؛ برای `dispatch_unknown` خود ابزار نیز صریحاً از ارسال مجدد همان Task جلوگیری می‌کند.
+
+### 8. پیگیری همان Task و دریافت Result
+
+ابزار `get_python_task_result` را با همان `task_id` فراخوانی کنید.
+
+- اگر وضعیت `waiting_for_workflow_run` یا وضعیت غیرنهایی برگشت، مدتی بعد همان ابزار را دوباره با همان شناسه فراخوانی کنید.
+- تا پایان Workflow، Task جدیدی برای جایگزینی آن نسازید.
+- پس از پایان Workflow، ابزار Artifact متناظر همان Run را دریافت و Result را اعتبارسنجی می‌کند.
+
+مواردی که باید در Result نهایی بررسی شوند:
+
+- [ ] `task_id` با شناسه ارسال‌شده یکسان است.
+- [ ] `source_repository`، `source_ref` و `profile` با درخواست تطبیق دارند.
+- [ ] وضعیت نهایی یکی از `succeeded`، `failed` یا `timed_out` است.
+- [ ] نتیجه مربوط به همان Workflow Run است و Artifact معتبر دریافت شده است.
+- [ ] خروجی و خطا به‌درستی به درخواست اصلی گزارش شده‌اند.
+
+اگر Artifact مفقود، منقضی یا خراب باشد، یا اعتبارسنجی Result شکست بخورد، نتیجه را موفق اعلام نکنید. خطا را گزارش و برای بررسی بیشتر شواهد همان Task را حفظ کنید.
+
+---
+
+## محدودیت‌ها و قواعد ایمنی
+
+- فقط دو پروفایل `python-unittest` و `python-pytest` پشتیبانی می‌شوند.
+- این MCP ابزار اجرای Shell دلخواه، تغییر فایل مخزن یا لغو Workflow ارائه نمی‌کند.
+- برای لغو Run از این MCP استفاده نکنید؛ چنین ابزاری در سرور ارائه نشده است.
+- Token فقط باید در محیط فرایند MCP باشد؛ آن را در config، State، فایل مخزن، خروجی یا log ذخیره/چاپ نکنید.
+- فایل State محلی برای تطبیق Task ID و پیگیری همان درخواست استفاده می‌شود؛ آن را هنگام وجود Task فعال یا نتیجه موردنیاز حذف نکنید.
+- هیچ‌گاه به‌دلیل تأخیر در ظاهرشدن Run یا Result، Dispatch را بی‌بررسی تکرار نکنید.
+- موفقیت اتصال MCP را با موفقیت اجرای Workflow یا اعتبارسنجی Artifact یکی ندانید.
+
+## پایان نشست
+
+- [ ] نتیجه نهایی Task و هر خطای احتمالی به درخواست‌دهنده گزارش شده است.
+- [ ] هیچ Task ناخواسته یا تکراری ایجاد نشده است.
+- [ ] Token در خروجی یا گزارش افشا نشده است.
+- [ ] سوابق کار تکمیل‌شده و شواهد جدید، در صورت نیاز، در `jobdone.md` ثبت شده‌اند.
+- [ ] فقط اگر محدوده یا کارهای باقی‌مانده MVP تغییر کرده‌اند، `MVP.md` به‌روزرسانی شده است.
