@@ -269,3 +269,17 @@
 - `tests/test_dispatcher.py`: `c9e2869a3d0a371f72a71e86df1f641961e4569e`
 
 **محدودیت شواهد:** کد و آزمون‌ها ثبت و readback شدند، اما اجرای آزمون‌های جدید و اجرای زنده CLI پس از این اصلاح هنوز انجام نشده‌اند. بنابراین رفع 401 در اجرای واقعی، لغو واقعی Run و سایر سناریوهای عملی هنوز تأییدشده محسوب نمی‌شوند.
+
+
+## 19. اجرای CLI پس از اصلاح Redirect و دریافت Result — 2026-12-18
+
+- [x] دریافت به‌روزرسانی شاخه `dev` در محیط محلی با `git pull --ff-only origin dev`؛ HEAD محلی به `fc08b00` fast-forward شد.
+- [x] اجرای آزمون‌های Dispatcher پس از اصلاح Redirect و افزودن لغو: 29 آزمون، صفر شکست، Exit code برابر 0. این اجرا شامل آزمون حذف Authorization در Redirect بین‌مبدأیی و آزمون واحد endpoint لغو نیز بود.
+- [x] اجرای واقعی CLI با Task ID برابر `group3-cli-redirect-fix-20261218` و رویداد `repository_dispatch`؛ CLI اجرای کامل خود را بدون خطا به پایان رساند.
+- [x] تطبیق Run: ID برابر `50349596776`، عنوان `Task group3-cli-redirect-fix-20261218`، رویداد `repository_dispatch`، وضعیت `completed` و نتیجه `success`.
+- [x] تأیید Artifact همان Run: ID برابر `17250855430`، نام `task-result-50349596776`، اندازه 412 بایت، غیرمنقضی؛ digest برابر `sha256:f58873fc131a5701156a8213acb96a109fc5f32e7836976bdcb5b7d4e99b86cb`.
+- [x] خروجی CLI حاوی Result معتبر بود: Task ID مطابق، وضعیت `succeeded`، exit code برابر 0 و یک تست موفق در خروجی Runner.
+
+**ناهماهنگی کشف‌شده:** در JSON چاپ‌شده CLI، شیء `task.status` همچنان `in_progress` بود، درحالی‌که `workflow_run.status=completed` و Result برابر `succeeded` بودند. بنابراین نتیجه اجرایی و دریافت Artifact موفق‌اند، اما وضعیت نهایی در state محلی Task به‌روزرسانی نمی‌شود. این نقص در این مرحله اصلاح نشده و باید جداگانه بررسی و آزمون شود.
+
+**مواردی که همچنان پذیرش عملی نشده‌اند:** اجرای failure و timeout از خود Dispatcher، آزمون زنده Artifact مفقود/خراب و لغو واقعی Run فعال. آزمون‌های unit مفقود/خراب و timeout و نیز unit مربوط به cancel موجودند، اما جایگزین آزمون زنده نیستند. سناریوهای failure/timeout گروه ۲ از طریق Workflow مستقیم اجرا شده‌اند و اثبات شروع آن‌ها از Dispatcher محسوب نمی‌شوند.
