@@ -183,3 +183,42 @@
 **نتیجه دقیق:** مسیر واقعی dispatch، اجرای Workflow، checkout منبع، ساخت Artifact، دانلود و اعتبارسنجی JSON برای هر دو پروفایل اثبات شد. اما اجرای موفق هیچ‌یک از دو پروفایل اثبات نشد؛ هر دو به‌علت نبود تست قابل‌کشف در مخزن منبع با exit code 5 شکست خوردند.
 
 **موارد باز گروه 2:** اجرای موفق unittest و pytest با منبع دارای تست‌های واقعی؛ سناریوهای شکست تست، payload نامعتبر، checkout ناموفق و timeout. این موارد هنوز اجرا یا اثبات نشده‌اند.
+
+
+## 15. گروه ۲ — اجرای واقعی GitHub Actions و آزمون سناریوهای پذیرش — 2026-12-18
+
+این بخش جدیدترین شواهد واقعی Group 2 را ثبت می‌کند و وضعیت تاریخی بخش 14 را تکمیل می‌کند. در این دور، منبع آزمون شاخه `run` از مخزن `ehsramezani-creator/opencode-actions-lab` استفاده شد.
+
+### پیکربندی و دو اجرای موفق
+
+- [x] بررسی مستقیم مقدار `ALLOWED_SOURCE_REPOSITORIES`؛ مقدار شامل `ehsramezani-creator/opencode-actions-lab` بود.
+- [x] ارسال واقعی `repository_dispatch` به Workflow شاخه پیش‌فرض مخزن Runner.
+- [x] اجرای موفق `python-unittest`: Run ID `50338474017`، Job ID `155284435713`، Artifact ID `17244644865`؛ نتیجه Artifact برابر `succeeded` و exit code برابر 0، یک تست موفق.
+- [x] اجرای موفق `python-pytest`: Run ID `50338484466`، Job ID `155284471378`، Artifact ID `17243789432`؛ نتیجه Artifact برابر `succeeded` و exit code برابر 0، یک تست موفق.
+- [x] دریافت و بررسی محتوای `runner-result.json` در هر دو Artifact موفق.
+
+### پنج اجرای واقعی ناموفق
+
+تمام پنج Workflow با وضعیت نهایی `completed / failure` پایان یافتند:
+
+| سناریو | Task ID | Run ID | Job ID | Artifact ID |
+|---|---|---:|---:|---:|
+| شکست تست — unittest | `group2-fail-unittest-20261218163228` | `50339126706` | `155286656492` | `17246715020` |
+| شکست تست — pytest | `group2-fail-pytest-20261218163228` | `50339134252` | `155286681490` | `17246700667` |
+| payload نامعتبر | `group2-invalid-payload-20261218163228` | `50339137682` | `155286692136` | `17245586621` |
+| خطای checkout | `group2-checkout-failure-20261218163228` | `50339137336` | `155286691117` | `17246320632` |
+| timeout | `group2-timeout-20261218163228` | `50339141240` | `155286705593` | `17246137269` |
+
+- [x] شکست عمدی تست در unittest و pytest اجرا شد؛ هر دو مسیر اجرای Task و بارگذاری Artifact را طی کردند و در مرحله نهایی Mark failed execution به شکست Workflow منجر شدند.
+- [x] payload نامعتبر پیش از checkout و اجرای Task در مرحله Validate رد شد؛ ثبت و بارگذاری Result انجام شد.
+- [x] checkout ناموفق مخزن منبع ثبت شد؛ مسیر ثبت خطای setup و بارگذاری Result اجرا شد.
+- [x] timeout واقعی Runner با پیام `Execution exceeded the 600-second task timeout` و exit code برابر 124 در لاگ Job تأیید شد.
+- [x] Artifact timeout دانلود و JSON آن بررسی شد: `status=timed_out`، `duration_seconds=600.102`، `task_id` مطابق Task ارسالی و متن خطای timeout.
+
+### مرز شواهد Artifactها
+
+- [x] Artifactهای دو اجرای موفق دریافت و محتوای JSON آن‌ها بررسی شد.
+- [x] Artifact timeout دریافت و محتوای JSON آن بررسی شد.
+- [ ] محتوای `runner-result.json` در چهار Artifact دیگر هنوز بررسی نشده است: unittest failure، pytest failure، invalid payload و checkout failure.
+
+**نتیجه:** اجرای موفق دو پروفایل، چهار مسیر شکست و یک timeout واقعی اثبات شده‌اند. بررسی چهار JSON ناموفق همچنان باز است؛ وجود Artifact به‌تنهایی به معنی بررسی محتوای آن نیست.
