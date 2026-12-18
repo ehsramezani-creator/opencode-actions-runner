@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run dispatcher and runner unit tests
+      - name: Run runner unit tests
         id: self_tests
         run: python -m unittest discover -s tests -v
 
@@ -44,7 +44,7 @@ jobs:
               "task_id": os.environ.get("TASK_ID") or None,
               "status": "failed",
               "duration_seconds": 0,
-              "error": "Dispatcher/runner internal unit tests failed before task validation."
+              "error": "Runner internal unit tests failed before task validation."
           }
           with open("runner-result.json", "w", encoding="utf-8") as f:
               json.dump(result, f, indent=2)
