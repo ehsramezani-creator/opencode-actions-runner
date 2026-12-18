@@ -383,3 +383,14 @@
 - [x] هیچ Run یا Artifact قبلی تغییر یا حذف نشد.
 
 **نتیجه:** آزمون زنده Timeout از CLI/Dispatcher با اجرای واقعی 600 ثانیه‌ای، Result صحیح و Artifact متناظر همان Run تأیید شد. این مورد از کارهای باقی‌مانده حذف و فقط در این سند ثبت می‌شود.
+
+## 27. آزمون زنده Artifact مفقود از CLI/Dispatcher — 2026-12-18
+
+- [x] اجرای مستقل از CLI/Dispatcher با Task ID برابر `group3-missing-artifact-60dd86d37b28`؛ مخزن منبع `ehsramezani-creator/opencode-actions-lab`، ref برابر `run` و پروفایل `python-unittest`.
+- [x] تطبیق Task با Workflow Run دقیق: Run ID برابر `50357707041`، وضعیت `completed` و conclusion برابر `success`.
+- [x] شناسایی دقیق Artifact متعلق به همان Run: Artifact ID برابر `17254246343` و نام `task-result-50357707041`.
+- [x] حذف فقط Artifact همین Run آزمایشی از طریق GitHub API؛ درخواست GET بعدی برای Artifact ID مذکور پاسخ `404` داد و حذف تأیید شد.
+- [x] اجرای `retrieve_result` در Dispatcher پس از حذف؛ Dispatcher با خطای مورد انتظار `Expected exactly one non-expired artifact named task-result-50357707041` نبودن Artifact را تشخیص داد.
+- [x] هیچ Run یا Artifact دیگری حذف یا تغییر داده نشد.
+
+**نتیجه:** سناریوی زنده Artifact مفقود از مسیر CLI/Dispatcher اثبات شد. آزمون زنده Artifact خراب و لغو واقعی Run همچنان باقی است.
