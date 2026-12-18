@@ -25,17 +25,17 @@
 
 ## 3. وضعیت فعلی و مرز شواهد — بازبینی 2026-12-18
 
-commit کد Runner و آزمون محلی مورد استناد `5fdb3a65bbaa1c5d9205e0455ea368f1308d4cb3` از شاخه `dev` است؛ پس از آن، commitهای مستندسازی روی همان شاخه ثبت شده‌اند.
+آخرین commit کد و قرارداد در شاخه `dev` برابر `115327ea9931f67cfb782068683bf74d065481d8` است. این commit آزمون تطبیق الگوی `source_repository` در Schema با اعتبارسنجی Runner را اضافه می‌کند.
 
 | مورد | وضعیت و شاهد |
 |---|---|
 | Task/Result protocol | فایل `protocol/task-schema.json` در `dev` موجود است؛ وجود قرارداد به‌تنهایی اجرای end-to-end را ثابت نمی‌کند. |
 | Runner | فایل `runner/execute.py` در `dev` موجود است و دو پروفایل ثابت را پیاده‌سازی می‌کند. |
-| Runner و Dispatcher unit tests | اجرای محلی کاربر پس از بازیابی Dispatcher: `python -m unittest discover -s tests -v`؛ 43 آزمون، همگی موفق، صفر شکست و صفر skipped (PowerShell با دسترسی Administrator). آزمون Symlink نیز در همین اجرا موفق شد. |
+| Runner و Dispatcher unit tests | آخرین اجرای محلی گزارش‌شده: `python -m unittest discover -s tests -v`؛ 44 آزمون، 43 موفق، صفر شکست و 1 skipped. این اجرا روی working tree محلی شامل 20 آزمون Runner از `dev` و 24 آزمون Dispatcher محلیِ untracked بوده است؛ آزمون Symlink به‌علت `WinError 1314` در آن اجرا skip شد. |
 | خروجی حجیم آزمون | رشته‌های طولانی `x` خروجی عمدی آزمون سقف 30,000 نویسه هستند، نه خطای مجموعه آزمون. پیام‌های `2 tests failed` و timeout در خروجی بعضی تست‌ها، داده‌های شبیه‌سازی‌شده داخل تست‌های موفق‌اند؛ خود تست‌ها با `ok` پایان یافته‌اند. |
 | Generic Workflow | فایل `.github/workflows/task-runner.yml` در `dev` موجود است؛ وجود فایل، اجرای موفق Workflow را اثبات نمی‌کند. |
 | GitHub Actions runs | در بررسی API در 2026-12-18، برای شاخه `dev` تعداد Run برابر صفر گزارش شد. بنابراین اجرای واقعی و Artifact زنده تأیید نشده است. |
-| Dispatcher و Result Retrieval | چهار فایل تاریخی Dispatcher و آزمون آن از commit مربوط به PR #1 بازیابی شده‌اند؛ 24 آزمون Dispatcher در مجموعه 43تایی محلی موفق شدند. فایل‌ها هنوز untracked و commit‌نشده‌اند؛ بنابراین در نسخه tracked شاخه `dev` نیستند و dispatch زنده/بازیابی Artifact اثبات نشده است. |
+| Dispatcher و Result Retrieval | چهار فایل Dispatcher و `tests/test_dispatcher.py` در working tree محلی untracked هستند؛ 24 آزمون آن‌ها در اجرای محلی 44تایی وجود داشته است. در نسخه tracked شاخه `dev` نیستند و dispatch زنده/بازیابی Artifact اثبات نشده است. |
 | Repository Variable | وجود نام و مقدار نمونه `ALLOWED_SOURCE_REPOSITORIES` قبلاً از تصویر کاربر تأیید شده؛ مقدار فعلی با API خوانده نشده و کارکرد آن در dispatch واقعی آزمایش نشده است. |
 | OpenCode integration و E2E | اثبات نشده‌اند. |
 
@@ -45,13 +45,16 @@ commit کد Runner و آزمون محلی مورد استناد `5fdb3a65bbaa1c5
 
 ### مرحله ۱ — پذیرش قرارداد و Runner
 
-پیاده‌سازی Runner در نسخه tracked شاخه `dev` وجود دارد. Dispatcher و آزمون‌های آن از نسخه تاریخی PR #1 به‌صورت محلی بازیابی شده‌اند و هنوز untracked هستند. اجرای کامل محلی پس از بازیابی، 43 از 43 آزمون را با دسترسی Administrator موفق گذرانده است.
+Runner و آزمون‌های آن در نسخه tracked شاخه `dev` هستند. آزمون `test_source_repository_schema_matches_runner` نیز در commit `115327e` به `dev` اضافه شده است. Dispatcher و 24 آزمون آن در working tree محلی untracked هستند. آخرین اجرای محلی گزارش‌شده روی این working tree شامل 44 آزمون بود: 43 موفق، صفر شکست و 1 skipped؛ این عدد را نباید به‌عنوان اجرای صرفاً کد tracked شاخه `dev` تفسیر کرد.
 
-- [x] اجرای کامل `python -m unittest discover -s tests -v` پس از بازیابی Dispatcher در PowerShell با دسترسی Administrator: 43 آزمون، 43 موفق، صفر شکست و صفر skipped؛ شامل آزمون Symlink.
-- [ ] بازبینی نهایی پوشش قرارداد، allowlist، ref، working directory، traversal، timeout، سقف خروجی و تمام حالت‌های Result.
+- [x] اجرای کامل محلی `python -m unittest discover -s tests -v`: 44 آزمون، 43 موفق، صفر شکست و 1 skipped. آزمون Symlink به‌علت نبود مجوز ساخت Symlink (`WinError 1314`) در این اجرا skip شد؛ اجرای پیشین در PowerShell با دسترسی Administrator آن آزمون را با موفقیت گذرانده بود.
+- [x] تطبیق الگوی `source_repository` در Schema با regex اعتبارسنجی Runner و آزمون مقادیر معتبر/نامعتبر (commit `115327e`).
+- [ ] تکمیل بازبینی پوشش قرارداد، allowlist، ref، working directory، traversal، timeout، سقف خروجی و تمام حالت‌های Result.
 - [ ] ثبت گزارش پایدار اجرای آزمون و هشدارها در مخزن/Artifact قابل ارجاع.
 
 **معیار پذیرش:** مجموعه آزمون روی کد دقیقاً مورد پذیرش اجرا شود؛ هیچ آزمون ناموفق نباشد، موارد skipped توجیه و در محیط مناسب پوشش داده شوند و گزارش اجرا ثبت شود.
+
+**بازبینی شرط‌های Workflow:** در فایل فعلی، مراحل اجرای Task دارای شرط `if` هستند و در GitHub Actions در نبود status-check function، شرط ضمنی `success()` نیز اعمال می‌شود. بنابراین پس از شکست checkout یا نصب وابستگی، مرحله Execute اجرا نمی‌شود؛ مرحله ثبت خطای checkout/setup با `always()` برای همین وضعیت تعریف شده است. در بازبینی ایستا، ایراد ادعاشده قبلی تأیید نشد و فعلاً اصلاح شرط Workflow لازم نیست. این نتیجه هنوز با اجرای واقعی Actions آزمایش نشده است.
 
 ### مرحله ۲ — اثبات مستقل GitHub Actions
 
@@ -66,11 +69,11 @@ commit کد Runner و آزمون محلی مورد استناد `5fdb3a65bbaa1c5
 
 ### مرحله ۳ — پذیرش Task Dispatcher
 
-پیاده‌سازی اولیه در PR #1 قرار داشت؛ PR در 2026-12-18 بسته و بدون Merge شد و شاخه آن حذف شده است. فایل‌های Dispatcher در نسخه tracked شاخه `dev` موجود نیستند. پوشه محلی `dispatcher/` به‌صورت untracked گزارش شده، اما هنوز محتوا و ارتباط آن با پیاده‌سازی تاریخی بررسی نشده است.
+پیاده‌سازی اولیه در PR #1 قرار داشت؛ PR در 2026-12-18 بسته و بدون Merge شد و شاخه آن حذف شده است. چهار فایل Dispatcher در محیط محلی بازیابی شده‌اند، اما در نسخه tracked شاخه `dev` موجود نیستند و هنوز untracked هستند.
 
 - [x] بازیابی چهار فایل محلی از commit تاریخی PR #1 و مقایسه/شناسایی آن‌ها؛ فایل‌ها همچنان untracked هستند.
 - [ ] افزودن و ثبت Dispatcher بازیابی‌شده در شاخه `dev` پس از تکمیل بازبینی و تأیید.
-- [x] بازیابی `tests/test_dispatcher.py` و اجرای آزمون‌ها؛ 24 آزمون Dispatcher موفق در مجموعه 43تایی محلی.
+- [x] بازیابی `tests/test_dispatcher.py`؛ 24 آزمون Dispatcher در مجموعه 44تایی محلی اجرا شدند. نتیجه کل مجموعه 43 موفق و 1 skipped بود؛ نتیجه مستقل 24 آزمون Dispatcher در این اجرای اخیر جداگانه ثبت نشده است.
 - [ ] اثبات dispatch واقعی و ثبت Task ID یکتا.
 - [ ] اثبات اتصال قطعی Task ID به Run ID متناظر، بدون تطبیق حدسی یا مبهم.
 
@@ -133,6 +136,6 @@ commit کد Runner و آزمون محلی مورد استناد `5fdb3a65bbaa1c5
 |---|---|
 | 2026-12-18 | PR #2 با squash در `main` ادغام شد؛ merge commit: `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc`. |
 | 2026-12-18 | PR #2 شامل اصلاح اعتبارسنجی traversal در Runner، آزمون‌های regression Runner و self-test های Runner در Workflow شاخه پیش‌فرض است. این ادغام به‌تنهایی اجرای Workflow را ثابت نمی‌کند. |
-| 2026-12-18 | اجرای کامل محلی پس از بازیابی Dispatcher در PowerShell با دسترسی Administrator: 43 آزمون، 43 موفق، صفر شکست و صفر skipped؛ آزمون Symlink نیز موفق شد. Dispatcher هنوز untracked و commit‌نشده است. |
+| 2026-12-18 | اجرای محلی جدیدتر روی working tree شامل کد tracked `dev` و Dispatcher untracked: 44 آزمون، 43 موفق، صفر شکست و 1 skipped؛ Symlink به‌علت `WinError 1314` در این اجرا skip شد. اجرای پیشین Admin با 43/43 موفقیت و Symlink موفق، شاهد تاریخی جداگانه باقی می‌ماند. |
 | 2026-12-18 | بررسی GitHub Actions برای شاخه `dev`: تعداد Run برابر صفر بود. |
-| 2026-12-18 | چهار فایل Dispatcher و آزمون آن از commit تاریخی PR #1 به محیط محلی بازیابی شدند؛ 24 آزمون Dispatcher موفق شدند. فایل‌ها هنوز untracked هستند و در شاخه tracked `dev` ادغام نشده‌اند. |
+| 2026-12-18 | چهار فایل Dispatcher و آزمون آن از commit تاریخی PR #1 در محیط محلی untracked بازیابی شده‌اند؛ در اجرای محلی 44تایی حضور داشتند، اما نتیجه مستقل 24 آزمون آن‌ها در اجرای اخیر جداگانه ثبت نشده است. |
