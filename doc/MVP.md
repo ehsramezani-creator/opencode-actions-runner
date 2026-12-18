@@ -6,7 +6,7 @@
 
 اثبات چرخه‌ای واقعی که در آن OpenCode یک وظیفه پشتیبانی‌شده را صریحاً به GitHub Actions واگذار کند، نتیجه همان اجرا را دریافت و اعتبارسنجی کند و درخواست اصلی را ادامه دهد.
 
-`OpenCode → Task Dispatcher → GitHub API → Generic Workflow → Runner → Result Artifact → OpenCode`
+`OpenCode → MCP stdio bridge → Task Dispatcher → GitHub API → Generic Workflow → Runner → Result Artifact → OpenCode`
 
 سناریوی MVP اجرای آزمون‌های Python از checkout یک مخزن مجاز GitHub با یک Workflow عمومی است. تشخیص خودکار وظایف قابل‌انتقال و انتخاب خودکار Local/Cloud خارج از MVP است.
 
@@ -14,10 +14,10 @@
 
 ### D. اتصال صریح به OpenCode
 
-- [ ] تعیین و ثبت نسخه و runtime هدف OpenCode.
-- [ ] فراهم‌کردن و پیکربندی راه فراخوانی CLI/Dispatcher و دریافت نتیجه از OpenCode.
-- [ ] واگذاری صریح یک Task پشتیبانی‌شده از OpenCode و دریافت نتیجه معتبر.
-- [ ] ادامه همان درخواست OpenCode بر اساس نتیجه دریافتی.
+- [x] تعیین و ثبت نسخه و runtime هدف: OpenCode CLI `2.5.1` و Python `3.14.7` (نسخه‌های گزارش‌شده از محیط محلی کاربر؛ ثبت‌شده در 2026-12-18).
+- [ ] فراهم‌کردن و پیکربندی راه فراخوانی CLI/Dispatcher و دریافت نتیجه از OpenCode؛ MCP stdio bridge در `dispatcher/mcp_server.py` پیاده‌سازی شده، اما نصب/پیکربندی محلی و اتصال واقعی هنوز تأیید نشده است.
+- [ ] واگذاری صریح یک Task پشتیبانی‌شده از OpenCode و دریافت نتیجه معتبر؛ آزمون محلی ابزارها و dispatch واقعی از OpenCode هنوز انجام نشده است.
+- [ ] ادامه همان درخواست OpenCode بر اساس نتیجه دریافتی؛ هنوز در نشست واقعی OpenCode اثبات نشده است.
 
 **پذیرش:** OpenCode بدون دخالت دستی در dispatch و retrieval، Task را واگذار کند و نتیجه معتبر را برای ادامه همان درخواست دریافت کند.
 
