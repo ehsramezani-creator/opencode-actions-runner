@@ -12,6 +12,7 @@
 - [x] تعریف فیلدهای اصلی Task شامل `task_id`، `source_repository`، `source_ref`، `profile` و `working_directory` اختیاری.
 - [x] تعریف وضعیت‌های Result شامل `succeeded`، `failed` و `timed_out`.
 - [x] تعریف ساختار اطلاعات خروجی، خطا و شناسه Task در Result.
+- [x] افزودن آزمون تطبیق regex فیلد `source_repository` در Schema با الگوی اعتبارسنجی Runner؛ commit `115327ea9931f67cfb782068683bf74d065481d8` در شاخه `dev`.
 
 ## 2. Runner و کنترل‌های ایمنی
 
@@ -61,8 +62,9 @@
 
 - commit: `5fdb3a65bbaa1c5d9205e0455ea368f1308d4cb3` (`Make symlink escape test portable`).
 - فرمان: `python -m unittest discover -s tests -v`.
-- اجرای بعدی پس از بازیابی Dispatcher، در PowerShell با دسترسی Administrator: 43 آزمون، 43 موفق، صفر شکست و صفر skipped؛ زمان 0.193 ثانیه.
-- آزمون Symlink در همین اجرای کامل موفق شد. این نتیجه مربوط به وضعیت محلی فعلی است؛ Dispatcher هنوز untracked و commit‌نشده است.
+- اجرای محلی جدیدتر گزارش‌شده: 44 آزمون، 43 موفق، صفر شکست و 1 skipped (`OK (skipped=1)`). این اجرا روی working tree شامل 20 آزمون Runner از `dev` و 24 آزمون Dispatcher محلی untracked بود؛ بنابراین 44 آزمون را نباید تعداد آزمون‌های tracked شاخه `dev` دانست.
+- آزمون Symlink در این اجرای جدید به‌علت `WinError 1314: A required privilege is not held by the client` skip شد. اجرای قبلی در PowerShell با دسترسی Administrator شامل 43 آزمون بدون skip بود و آزمون Symlink در آن موفق شد؛ این دو گزارش مربوط به دو اجرای متفاوت‌اند.
+- در اجرای اخیر `ResourceWarning` مرتبط با cleanup پاسخ HTTP 401 در تست timeout گزارش شد؛ خود تست موفق بود. هشدار هنوز به‌عنوان مورد بررسی‌نشده ثبت می‌شود.
 - پیام `2 tests failed` و پیام timeout که در خروجی چند تست دیده شدند، ورودی‌های ساختگی تست‌ها هستند؛ تست‌های مربوط با `ok` پایان یافتند.
 - رشته‌های طولانی `x` خروجی عمدی آزمون سقف 30,000 نویسه هستند.
 - این اجرا محلی است؛ اجرای GitHub-hosted Actions یا Artifact واقعی را اثبات نمی‌کند.
@@ -91,7 +93,7 @@
 - [x] ایجاد CLI برای زنجیره dispatch، انتظار، بازیابی Artifact و اعتبارسنجی Result.
 - [x] دریافت Token از `GITHUB_TOKEN` یا `GH_TOKEN` و عدم نوشتن آن در state یا log.
 
-**وضعیت فعلی:** PR #1 در 2026-12-18 بسته و بدون Merge شد و شاخه آن حذف شده است. چهار فایل `dispatcher/__init__.py`، `dispatcher/cli.py`، `dispatcher/client.py` و `tests/test_dispatcher.py` از commit تاریخی PR #1 به محیط محلی بازیابی شدند. 24 آزمون Dispatcher در اجرای کامل 43تایی موفق شدند. فایل‌ها در Git هنوز untracked هستند و به شاخه tracked `dev` commit نشده‌اند. هیچ dispatch واقعی یا بازیابی Artifact واقعی اثبات نشده است.
+**وضعیت فعلی:** PR #1 در 2026-12-18 بسته و بدون Merge شد و شاخه آن حذف شده است. چهار فایل `dispatcher/__init__.py`، `dispatcher/cli.py`، `dispatcher/client.py` و `tests/test_dispatcher.py` از commit تاریخی PR #1 به محیط محلی بازیابی شدند. 24 آزمون Dispatcher در اجرای کامل 44تایی اخیر حضور داشتند؛ نتیجه مستقل آن‌ها در این اجرا جداگانه ثبت نشده است. فایل‌ها در Git هنوز untracked هستند و به شاخه tracked `dev` commit نشده‌اند. هیچ dispatch واقعی یا بازیابی Artifact واقعی اثبات نشده است.
 
 > این تیک‌ها سابقه پیاده‌سازی تاریخی PR #1 را نشان می‌دهند؛ فایل‌ها اکنون در محیط محلی بازیابی شده‌اند، اما تا زمان commit در `dev` جزو نسخه tracked مخزن نیستند.
 
