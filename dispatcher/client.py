@@ -270,11 +270,28 @@ class GitHubActionsClient:
             except json.JSONDecodeError as exc:
                 raise RunnerError("GitHub returned invalid workflow run JSON") from exc
             if current.get("status") == "completed":
+                completed_at = current.get("completed_at")
+                if not completed_at:
+                    jobs_raw, _ = self._request(
+                        "GET", self._repo_path(f"/actions/runs/{run_id}/jobs?per_page=100")
+                    )
+                    try:
+                        jobs = json.loads(jobs_raw).get("jobs", [])
+                    except (json.JSONDecodeError, AttributeError) as exc:
+                        raise RunnerError("GitHub returned invalid workflow jobs response") from exc
+                    job_completion_times = [
+                        job.get("completed_at") for job in jobs
+                        if job.get("status") == "completed" and job.get("completed_at")
+                    ]
+                    if job_completion_times:
+                        completed_at = max(job_completion_times)
                 if state is not None:
                     state["status"] = "completed"
                     state["workflow_conclusion"] = current.get("conclusion")
-                    state["completed_at"] = current.get("completed_at")
+                    state["completed_at"] = completed_at
                     self._save_state(state)
+                if completed_at:
+                    current["completed_at"] = completed_at
                 return current
             time.sleep(self.poll_interval)
         raise RunnerError(f"Timed out waiting for workflow run {run_id}")
