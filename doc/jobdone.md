@@ -242,3 +242,14 @@
 - اجرای زنده Result ناموفق و آزمون لغو Workflow از طریق Dispatcher هنوز انجام نشده‌اند؛ Client/CLI فعلی مسیر لغو Workflow ارائه نمی‌کند.
 
 **نتیجه فعلی گروه ۳:** dispatch زنده از CLI و تطبیق Task ID/Run ID اثبات شدند. دریافت و اعتبارسنجی Artifact، سناریوهای عملی شکست و timeout، و لغو اجرا همچنان باز هستند.
+
+## 17. بازیابی و اعتبارسنجی Artifact اجرای زنده Dispatcher — 2026-12-18
+
+- [x] بازیابی Artifact متعلق به Run موجود بدون ارسال مجدد `repository_dispatch`: Run ID `50346157483`، Artifact ID `17248771518`، نام `task-result-50346157483`.
+- [x] دریافت ZIP از endpoint دانلود Artifact گیت‌هاب؛ اندازه فایل 408 بایت و SHA-256 برابر `e34a1e9aa62195f2d0e170995471ff38050f684b8d778cb1cde5e66058192012` که با digest اعلام‌شده GitHub مطابقت داشت.
+- [x] بازکردن ZIP؛ تنها فایل موجود `runner-result.json` بود.
+- [x] parse موفق JSON و اعتبارسنجی مقادیر کلیدی: Task ID برابر `group3-unittest-dfcf26c45db1`، مخزن منبع `ehsramezani-creator/opencode-actions-lab`، ref برابر `run`، profile برابر `python-unittest`، وضعیت `succeeded` و exit code برابر 0.
+
+**محدودیت:** این بازیابی از مسیر دانلود Artifact گیت‌هاب انجام شد، نه از CLI محلی؛ بنابراین خطای 401 مسیر Redirect در CLI هنوز با اجرای مجدد CLI رفع و تأیید نشده است. این کار هیچ dispatch جدیدی ایجاد نکرد.
+
+**وضعیت سناریوهای عملی Dispatcher:** آزمون زنده failure، timeout، artifact مفقود/خراب و لغو که مستقیماً از CLI/Dispatcher آغاز شوند هنوز اثبات نشده‌اند. شواهد گروه ۲ در بخش 15 سناریوهای Workflow/Runner را ثابت می‌کنند، نه آغاز آن‌ها از Dispatcher. لغو نیز به‌دلیل نبود مسیر cancel در CLI فعلی باز است.
