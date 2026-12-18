@@ -20,10 +20,10 @@
 
 ### C. اثبات عملی Dispatcher و دریافت نتیجه
 
-- [ ] اجرای یک dispatch واقعی از طریق CLI/Dispatcher.
-- [ ] اثبات اتصال یکتای Task ID به Run ID متناظر.
+- [x] اجرای dispatch واقعی از طریق CLI/Dispatcher؛ Workflow اجرا شد، هرچند CLI در مرحله دانلود Artifact با خطای احراز هویت Redirect متوقف شد. جزئیات در `jobdone.md`، بخش 16.
+- [x] اثبات اتصال Task ID به Run ID متناظر؛ تطبیق دقیق Task ID در عنوان Run و رویداد `repository_dispatch` در GitHub تأیید شد.
 - [ ] اثبات دریافت Artifact از همان Run و اعتبارسنجی Result و Task ID.
-- [ ] آزمایش Artifact مفقود/خراب، نتیجه ناموفق، timeout و لغو اجرا.
+- [ ] آزمایش عملی Artifact مفقود/خراب، نتیجه ناموفق، timeout و لغو اجرا؛ پوشش unit test موجود به‌تنهایی پذیرش عملی این سناریوها نیست.
 
 **پذیرش:** Dispatcher یک Task را ارسال کند، Run دقیق آن را پیدا کند و فقط Artifact همان Run را بپذیرد؛ مسیرهای خطا نیز نتیجه صریح بدهند.
 
