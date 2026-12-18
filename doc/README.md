@@ -50,7 +50,7 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 
 ## وضعیت فعلی
 
-- شاخه `dev` در بازبینی 2026-12-18 روی commit `5fdb3a65bbaa1c5d9205e0455ea368f1308d4cb3` قرار داشت.
+- کد Runner و آزمون محلی مورد استناد از commit `5fdb3a65bbaa1c5d9205e0455ea368f1308d4cb3` شاخه `dev` است؛ commitهای بعدی صرفاً مستندات را به‌روزرسانی کرده‌اند.
 - اجرای محلی کاربر روی همین commit، 19 آزمون را کشف کرد: 18 موفق، 1 skipped به‌دلیل Windows `WinError 1314` و صفر fail. این نتیجه اجرای GitHub Actions نیست.
 - PR #2 در 2026-12-18 با commit `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc` به `main` ادغام شد.
 - PR #1 برای Dispatcher و Result Retrieval در 2026-12-18 بسته شد و Merge نشد؛ فایل‌های Dispatcher در نسخه tracked شاخه `dev` وجود ندارند.
