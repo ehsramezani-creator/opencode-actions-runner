@@ -26,11 +26,11 @@ One real validation gap was found: Python treats `bool` as a subclass of `int`, 
 - `dispatcher/client.py`: reject boolean, non-integer, and non-positive run IDs before API requests. Commit: `a9397338f5d9adf312f796db2db54ff131cc945b`.
 - `tests/test_dispatcher.py`: add regression tests for both completion polling and artifact retrieval. Commit: `e0a7f78c25f6f5111f0517fabda7482b8b8492f2`.
 
-## Important verification limitation
+## Historical verification limitation (superseded)
 
-The three recorded test runs above were executed on commit `06e66f9d41b6d2d287e26d7af9a92fe465c80840`, before the two latest regression tests and their code fix. The new tests have been committed but have **not** yet been executed in the user's Windows environment. Therefore, this report does not claim that the latest `dev` HEAD has passed the full test suite.
+At the time this report was first created, the two new regression tests had not yet been run on the user's Windows environment. That limitation was resolved by the later execution recorded below on the pulled `dev` HEAD.
 
-This file is a durable summary of the actual results reported from the terminal session, not a verbatim raw test log. GitHub Actions execution and a real result Artifact are outside the evidence recorded here.
+This file is a structured summary of the actual terminal output supplied in the conversation, not a verbatim raw test log. GitHub Actions execution and a real result Artifact remain outside the evidence recorded here.
 
 
 ## Latest verification on current dev HEAD
