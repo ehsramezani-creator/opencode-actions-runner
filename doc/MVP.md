@@ -12,16 +12,6 @@
 
 ## 2. کارهای باقی‌مانده
 
-### A. پذیرش محلی قرارداد، Runner و Dispatcher
-
-- [x] بازبینی ایستای تطبیق Schema، Runner، Dispatcher و Workflow روی GitHub شاخه `dev`؛ اصلاح اعتبارسنجی Boolean برای Workflow Run ID و افزودن آزمون‌های regression.
-- [x] ثبت گزارش پایدار نتایج اجرای قبلی و محدودیت شواهد در [test-report-2026-12-18.md](test-report-2026-12-18.md).
-- [x] اجرای مجموعه کامل آزمون‌ها روی HEAD فعلی `dev` پس از دریافت تغییرات؛ 47 آزمون، صفر شکست و یک Skip ناشی از محدودیت مجوز Symlink در اجرای عادی.
-- [x] اجرای مستقل آزمون Symlink با دسترسی Administrator؛ یک آزمون موفق، بدون Skip و بدون شکست.
-- [x] ثبت نتایج نهایی و commit آزموده‌شده در [test-report-2026-12-18.md](test-report-2026-12-18.md).
-
-**پذیرش:** تکمیل شد؛ مجموعه کامل بدون شکست اجرا شد، آزمون Symlink جداگانه با مجوز لازم موفق شد و گزارش به commit دقیق متصل است. در خروجی ارائه‌شده `ResourceWarning` مشاهده نشد.
-
 ### B. اثبات مستقل GitHub Actions
 
 - [ ] بررسی مقدار فعلی Repository Variable با نام `ALLOWED_SOURCE_REPOSITORIES` بدون افشای مقدار حساس.
