@@ -120,3 +120,132 @@ class RunnerTaskTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RunnerAcceptanceTests(unittest.TestCase):
+    def make_event(self, directory, payload):
+        event_path = Path(directory) / "event.json"
+        event_path.write_text(json.dumps({"client_payload": payload}), encoding="utf-8")
+        return event_path
+
+    def valid_payload(self, **overrides):
+        payload = {
+            "task_id": "acceptance-1",
+            "source_repository": "octocat/example",
+            "source_ref": "main",
+            "profile": "python-unittest",
+            "working_directory": ".",
+        }
+        payload.update(overrides)
+        return payload
+
+    def test_invalid_task_id_rejected(self):
+        for task_id in ("", "has spaces", "x" * 101, "../bad"):
+            with self.subTest(task_id=task_id):
+                with self.assertRaises(TaskError):
+                    RunnerTaskTests().load(self.valid_payload(task_id=task_id))
+
+    def test_non_allowlisted_repository_rejected(self):
+        with self.assertRaises(TaskError):
+            RunnerTaskTests().load(self.valid_payload(source_repository="other/project"))
+
+    def test_invalid_profile_rejected(self):
+        with self.assertRaises(TaskError):
+            RunnerTaskTests().load(self.valid_payload(profile="shell"))
+
+    def test_invalid_refs_rejected(self):
+        for ref in ("", "../main", "main/", "main.lock", "feature//x", "a/../b", "@{bad"):
+            with self.subTest(ref=ref):
+                with self.assertRaises(TaskError):
+                    RunnerTaskTests().load(self.valid_payload(source_ref=ref))
+
+    def test_invalid_working_directories_rejected(self):
+        for path in ("", "/tmp", "../outside", "a/../../outside", r"a\\b"):
+            with self.subTest(path=path):
+                with self.assertRaises(TaskError):
+                    RunnerTaskTests().load(self.valid_payload(working_directory=path))
+
+    def test_non_object_client_payload_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            event_path = self.make_event(directory, [])
+            event_path.write_text(json.dumps({"client_payload": []}), encoding="utf-8")
+            with patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event_path)}):
+                with self.assertRaises(TaskError):
+                    load_task()
+
+    def test_symlink_working_directory_cannot_escape_checkout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "source"
+            outside = Path(directory) / "outside"
+            root.mkdir()
+            outside.mkdir()
+            (root / "escape").symlink_to(outside, target_is_directory=True)
+            event_path = self.make_event(directory, self.valid_payload(working_directory="escape"))
+            with patch.dict(os.environ, {
+                "GITHUB_EVENT_PATH": str(event_path),
+                "ALLOWED_SOURCE_REPOSITORIES": "octocat/example",
+                "SOURCE_DIR": str(root),
+            }):
+                with patch.object(sys, "argv", ["execute.py"]):
+                    with patch("runner.execute.write_result"):
+                        self.assertEqual(main(), 1)
+
+    def test_success_result_has_required_fields(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "source"
+            root.mkdir()
+            event_path = self.make_event(directory, self.valid_payload())
+            completed = subprocess.CompletedProcess("tests", 0, stdout="all tests passed")
+            captured = {}
+            with patch.dict(os.environ, {
+                "GITHUB_EVENT_PATH": str(event_path),
+                "ALLOWED_SOURCE_REPOSITORIES": "octocat/example",
+                "SOURCE_DIR": str(root),
+            }):
+                with patch.object(sys, "argv", ["execute.py"]):
+                    with patch("runner.execute.subprocess.run", return_value=completed):
+                        with patch("runner.execute.write_result", side_effect=lambda result: captured.update(result)):
+                            self.assertEqual(main(), 0)
+            self.assertEqual(captured["status"], "succeeded")
+            self.assertEqual(captured["task_id"], "acceptance-1")
+            self.assertEqual(captured["exit_code"], 0)
+            self.assertGreaterEqual(captured["duration_seconds"], 0)
+            self.assertEqual(captured["output"], "all tests passed")
+
+    def test_failed_test_result_has_required_fields(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "source"
+            root.mkdir()
+            event_path = self.make_event(directory, self.valid_payload())
+            completed = subprocess.CompletedProcess("tests", 2, stdout="2 tests failed")
+            captured = {}
+            with patch.dict(os.environ, {
+                "GITHUB_EVENT_PATH": str(event_path),
+                "ALLOWED_SOURCE_REPOSITORIES": "octocat/example",
+                "SOURCE_DIR": str(root),
+            }):
+                with patch.object(sys, "argv", ["execute.py"]):
+                    with patch("runner.execute.subprocess.run", return_value=completed):
+                        with patch("runner.execute.write_result", side_effect=lambda result: captured.update(result)):
+                            self.assertEqual(main(), 2)
+            self.assertEqual(captured["status"], "failed")
+            self.assertEqual(captured["exit_code"], 2)
+            self.assertEqual(captured["output"], "2 tests failed")
+
+    def test_timeout_output_accepts_bytes_and_obeys_limit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            event_path = self.make_event(directory, self.valid_payload())
+            captured = {}
+            with patch.dict(os.environ, {
+                "GITHUB_EVENT_PATH": str(event_path),
+                "ALLOWED_SOURCE_REPOSITORIES": "octocat/example",
+                "SOURCE_DIR": directory,
+            }):
+                with patch.object(sys, "argv", ["execute.py"]):
+                    with patch("runner.execute.subprocess.run",
+                               side_effect=subprocess.TimeoutExpired("tests", 600, output=b"x" * 30001)):
+                        with patch("runner.execute.write_result", side_effect=lambda result: captured.update(result)):
+                            self.assertEqual(main(), 124)
+            self.assertEqual(captured["status"], "timed_out")
+            self.assertEqual(len(captured["output"]), 30000)
+            self.assertEqual(captured["task_id"], "acceptance-1")
