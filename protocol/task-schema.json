@@ -20,7 +20,7 @@
         },
         "source_repository": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+          "pattern": "^(?!\\.{1,2}/)[A-Za-z0-9_.-]+/(?!\\.{1,2}$)[A-Za-z0-9_.-]+$",
           "description": "Repository must also be present in the runner's ALLOWED_SOURCE_REPOSITORIES variable."
         },
         "source_ref": {
