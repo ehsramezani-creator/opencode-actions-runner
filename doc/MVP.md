@@ -14,18 +14,12 @@
 
 ### B. اثبات مستقل GitHub Actions
 
-موارد زیر در 2026-12-18 با اجرای واقعی GitHub Actions انجام شدند و جزئیات و شناسه‌ها در `jobdone.md`، بخش 15 ثبت شده‌اند:
+سوابق تمام اجراهای تکمیل‌شده، شناسه Run/Job/Artifact و شواهد بررسی‌شده در `jobdone.md`، بخش 15 ثبت شده‌اند و در این فهرست تکرار نمی‌شوند.
 
-- [x] بررسی مستقیم Allowlist و تأیید مخزن مجاز.
-- [x] اجرای واقعی `repository_dispatch`.
-- [x] اجرای موفق پروفایل‌های `python-unittest` و `python-pytest` و بررسی Artifactهای موفق.
-- [x] اجرای واقعی شکست تست در هر دو پروفایل، payload نامعتبر، خطای checkout و timeout.
-- [x] بررسی Artifact timeout و تأیید `status=timed_out`، مدت 600.102 ثانیه و exit code 124.
-
-**تنها مورد باقی‌مانده:**
+**تنها کار باقی‌مانده:**
 - [ ] بررسی محتوای `runner-result.json` در چهار Artifact سناریوهای unittest failure، pytest failure، invalid payload و checkout failure.
 
-**پذیرش:** Result/Artifact تمام اجراهای موفق و ناموفق بررسی شود؛ timeout نیز به‌طور قطعی تأیید شده است.
+**پذیرش:** محتوای هر چهار Result بررسی و با سناریوی مربوط تطبیق داده شود.
 
 ### C. اثبات عملی Dispatcher و دریافت نتیجه
 
