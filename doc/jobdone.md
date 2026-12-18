@@ -94,9 +94,7 @@
 - [x] ایجاد CLI برای زنجیره dispatch، انتظار، بازیابی Artifact و اعتبارسنجی Result.
 - [x] دریافت Token از `GITHUB_TOKEN` یا `GH_TOKEN` و عدم نوشتن آن در state یا log.
 
-**وضعیت فعلی:** PR #1 در 2026-12-18 بسته و بدون Merge شد و شاخه آن حذف شده است. چهار فایل `dispatcher/__init__.py`، `dispatcher/cli.py`، `dispatcher/client.py` و `tests/test_dispatcher.py` از commit تاریخی PR #1 به محیط محلی بازیابی شدند. 24 آزمون Dispatcher در اجرای کامل 44تایی اخیر حضور داشتند؛ نتیجه مستقل آن‌ها در این اجرا جداگانه ثبت نشده است. فایل‌ها در Git هنوز untracked هستند و به شاخه tracked `dev` commit نشده‌اند. هیچ dispatch واقعی یا بازیابی Artifact واقعی اثبات نشده است.
-
-> این تیک‌ها سابقه پیاده‌سازی تاریخی PR #1 را نشان می‌دهند؛ فایل‌ها اکنون در محیط محلی بازیابی شده‌اند، اما تا زمان commit در `dev` جزو نسخه tracked مخزن نیستند.
+**وضعیت فعلی در شاخه `dev`:** چهار فایل Dispatcher و آزمون آن‌ها در commitهای مستقل ثبت شده‌اند و اکنون tracked هستند. این ثبت، اجرای آزمون‌ها یا dispatch واقعی را اثبات نمی‌کند. آزمون‌های Dispatcher پس از ثبت نهایی هنوز اجرا نشده‌اند.
 
 ## 7. پیکربندی GitHub
 
@@ -123,3 +121,20 @@
 - [x] افزودن ثبت Result با وضعیت `failed` برای خطای اعتبارسنجی Task در Workflow، تا این مسیر پیش از checkout نیز Artifact نتیجه بسازد.
 
 **محدودیت شواهد:** فایل‌ها اکنون در شاخه `dev` ثبت شده‌اند؛ آزمون‌های Dispatcher و اجرای Workflow پس از این تغییرات هنوز اجرا نشده‌اند. این تغییرات به‌تنهایی اجرای زنده یا بازیابی Artifact واقعی را اثبات نمی‌کنند.
+
+
+## 10. تکمیل مستندات و ثبت Dispatcher در شاخه dev — 2026-12-18
+
+- [x] ثبت `dispatcher/__init__.py`؛ commit `feb5451bced7a55a50a15a2fbcd2e0560df53253`.
+- [x] ثبت `dispatcher/cli.py`؛ commit `9e8a7705d10692fffd1fd6796eb56edbe1361b20`.
+- [x] ثبت `dispatcher/client.py`؛ commit `1ff97defdd003088af1a908b83618a59e6aabbde`.
+- [x] ثبت `tests/test_dispatcher.py`؛ commit `cf76faade26cfc302bd51faa36a8cabcaed069f4`.
+- [x] اصلاح اعتبارسنجی Result برای ردکردن Boolean به‌عنوان Workflow Run ID و افزودن آزمون متناظر.
+- [x] افزودن مرحله ساخت Result با وضعیت `failed` هنگام نامعتبر بودن Task در Workflow؛ آخرین commit Workflow برابر `6a0816c52c448a3583f09a8169c0668e66762a81`.
+- [x] انتقال مورد تکمیل‌شده ثبت Dispatcher و آزمون‌هایش از چک‌لیست باقی‌مانده `MVP.md` به این سند.
+- [x] اصلاح این سند برای حذف ادعای قدیمی untracked بودن Dispatcher.
+- [x] اصلاح `doc/README.md` و حذف اطلاعات وضعیت قدیمی و ناسازگار با شاخه `dev`.
+
+**HEAD شاخه `dev` پس از تغییرات کد و Workflow:** `6a0816c52c448a3583f09a8169c0668e66762a81`.
+
+**محدودیت شواهد:** فایل‌ها از GitHub شاخه `dev` خوانده و وضعیت ثبت آن‌ها بررسی شد. پس از این تغییرات هیچ آزمون محلی یا GitHub Actions اجرا نشده است. بررسی قبلی API تعداد صفر Run را نشان می‌داد؛ بنابراین dispatch واقعی و Artifact زنده اثبات نشده‌اند. موارد پذیرش باقی‌مانده در `MVP.md` عمداً حذف یا تکمیل‌شده علامت‌گذاری نشده‌اند.
