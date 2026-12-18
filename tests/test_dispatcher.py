@@ -158,6 +158,14 @@ class RetrievalTests(unittest.TestCase):
             with self.assertRaisesRegex(RunnerError, "Timed out waiting for workflow run"):
                 client.wait_for_completion({"id": 42}, timeout=0)
 
+    def test_boolean_run_id_rejected_before_completion_request(self):
+        with tempfile.TemporaryDirectory() as directory:
+            client = self.client(directory)
+            with patch.object(client, "_request") as request:
+                with self.assertRaisesRegex(RunnerError, "Workflow run ID is invalid"):
+                    client.wait_for_completion({"id": True}, timeout=1)
+            request.assert_not_called()
+
     def test_duplicate_run_match_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             client = self.client(directory)
@@ -206,6 +214,14 @@ class RetrievalTests(unittest.TestCase):
                     client._request("GET", "/probe")
             self.assertNotIn("test-token", str(caught.exception))
             self.assertTrue(response_body.closed)
+
+    def test_boolean_run_id_rejected_before_artifact_request(self):
+        with tempfile.TemporaryDirectory() as directory:
+            client = self.client(directory)
+            with patch.object(client, "_request") as request:
+                with self.assertRaisesRegex(RunnerError, "Workflow run ID is invalid"):
+                    client.retrieve_result({"id": True, "status": "completed"}, "task-test-001")
+            request.assert_not_called()
 
     def test_missing_artifact_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
