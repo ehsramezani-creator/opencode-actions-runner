@@ -35,7 +35,7 @@ This file is a durable summary of the actual results reported from the terminal 
 
 ## Latest verification on current dev HEAD
 
-**Tested code/documentation HEAD:** `d55d415f9f426c4360eded76459dfc866f6d887b`  
+**Tested code/documentation HEAD:** `d55d415f9f426c4360eded76459dfc866a20a9c8`  
 **Update evidence:** the user's `git pull --ff-only origin dev` fast-forwarded the local checkout from `06e66f9` to `d55d415` before these test commands were run.
 
 | Command | Result |
