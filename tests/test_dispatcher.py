@@ -158,6 +158,34 @@ class RetrievalTests(unittest.TestCase):
             with self.assertRaisesRegex(RunnerError, "Timed out waiting for workflow run"):
                 client.wait_for_completion({"id": 42}, timeout=0)
 
+    def test_wait_for_completion_persists_final_workflow_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            client = self.client(directory)
+            state = {"task_id": "task-test-001", "status": "in_progress"}
+            completed = {
+                "id": 42, "status": "completed", "conclusion": "success",
+                "completed_at": "2026-12-18T18:00:00Z",
+            }
+            with patch.object(client, "_request", return_value=(json.dumps(completed).encode(), {})):
+                result = client.wait_for_completion({"id": 42}, timeout=1, state=state)
+            self.assertEqual(result["conclusion"], "success")
+            self.assertEqual(state["status"], "completed")
+            self.assertEqual(state["workflow_conclusion"], "success")
+            stored = json.loads(client.state_file.read_text(encoding="utf-8"))["tasks"]["task-test-001"]
+            self.assertEqual(stored["status"], "completed")
+            self.assertEqual(stored["workflow_conclusion"], "success")
+
+    def test_record_result_persists_result_status_and_checks_task_id(self):
+        with tempfile.TemporaryDirectory() as directory:
+            client = self.client(directory)
+            state = {"task_id": "task-test-001", "status": "completed"}
+            result = {"task_id": "task-test-001", "status": "succeeded"}
+            client.record_result(state, result)
+            stored = json.loads(client.state_file.read_text(encoding="utf-8"))["tasks"]["task-test-001"]
+            self.assertEqual(stored["result_status"], "succeeded")
+            with self.assertRaisesRegex(RunnerError, "does not match"):
+                client.record_result(state, {"task_id": "another-task", "status": "failed"})
+
     def test_boolean_run_id_rejected_before_completion_request(self):
         with tempfile.TemporaryDirectory() as directory:
             client = self.client(directory)
