@@ -225,3 +225,20 @@
 - [x] checkout failure — Artifact ID `17246320632`، Task ID برابر `group2-checkout-failure-20261218163228`، وضعیت `failed`، مدت 0؛ خطا `Source checkout or dependency setup failed before task execution.` بود. این نتیجه با شکست checkout/setup پیش از اجرای Task سازگار است.
 
 **نتیجه نهایی گروه ۲:** محتوای JSON هر چهار Artifact با سناریوی متناظر تطبیق داده شد. همراه با دو Artifact موفق و Artifact timeout که بالاتر ثبت شده‌اند، دریافت و بررسی تمام هفت Artifact این دور آزمون کامل است. تمام موارد گروه ۲ در MVP تکمیل شده‌اند.
+
+## 16. گروه ۳ — آزمون عملی Dispatcher (بخش انجام‌شده) — 2026-12-18
+
+- [x] اجرای آزمون‌های خودکار Dispatcher روی شاخه محلی `dev`: فرمان `python -m unittest discover -s tests -p "test_dispatcher.py" -v` با 27 آزمون موفق، صفر شکست و Exit code برابر 0 پایان یافت.
+- [x] اجرای واقعی CLI با Task ID برابر `group3-unittest-dfcf26c45db1` و درخواست `repository_dispatch` به مخزن `ehsramezani-creator/opencode-actions-runner`.
+- [x] تأیید مستقیم GitHub برای Run متناظر: Run ID `50346157483`، عنوان `Task group3-unittest-dfcf26c45db1`، رویداد `repository_dispatch`، وضعیت `completed` و نتیجه `success`. بنابراین Task ID به Run یکتا متصل شد.
+- [x] تأیید وجود Artifact همان Run: نام `task-result-50346157483`، Artifact ID `17248771518`، وضعیت غیرمنقضی؛ اندازه 408 بایت و digest گزارش‌شده GitHub برابر `sha256:e34a1e9aa62195f2d0e170995471ff38050f684b8d778cb1cde5e66058192012`.
+
+**محدودیت و علت توقف:** CLI با Exit code برابر 2 و خطای HTTP 401 از سرویس ذخیره‌سازی Artifact متوقف شد. پاسخ XML حاوی `InvalidAuthenticationInfo` و `The access token was missing or malformed` بود. این شواهد با مشکل انتقال هدر Authorization در مسیر Redirect دانلود سازگار است؛ هنوز اصلاح کد و بازیابی ZIP انجام نشده است. در نتیجه وجود Artifact تأیید شده، اما دانلود ZIP، parse کردن `runner-result.json` و اعتبارسنجی Result در این اجرای زنده تکمیل نشده‌اند.
+
+**پوشش آزمون خودکار موجود، نه پذیرش عملی زنده:**
+- آزمون‌های unit برای Artifact مفقود و ZIP خراب موجود و در اجرای 27 آزمونی بالا موفق بودند.
+- آزمون‌های unit برای timeout انتظار Run و timeout انتظار تکمیل نیز موفق بودند.
+- این آزمون‌ها اجرای زنده سناریوهای Artifact مفقود/خراب یا timeout را ثابت نمی‌کنند.
+- اجرای زنده Result ناموفق و آزمون لغو Workflow از طریق Dispatcher هنوز انجام نشده‌اند؛ Client/CLI فعلی مسیر لغو Workflow ارائه نمی‌کند.
+
+**نتیجه فعلی گروه ۳:** dispatch زنده از CLI و تطبیق Task ID/Run ID اثبات شدند. دریافت و اعتبارسنجی Artifact، سناریوهای عملی شکست و timeout، و لغو اجرا همچنان باز هستند.
