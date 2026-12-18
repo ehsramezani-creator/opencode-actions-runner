@@ -259,7 +259,7 @@
 
 **محدودیت در زمان ثبت بخش ۱۷:** بازیابی این Artifact از مسیر دانلود GitHub انجام شد، نه CLI محلی. خطای 401 بعداً با اجرای موفق CLI در بخش ۱۹ رفع و تأیید شد. این بازیابی هیچ dispatch جدیدی ایجاد نکرد.
 
-**وضعیت در زمان ثبت بخش ۱۷:** آزمون زنده failure، timeout، Artifact مفقود/خراب و لغو که مستقیماً از CLI/Dispatcher آغاز شوند هنوز اثبات نشده بودند. مسیر cancel در بخش ۱۸ اضافه شد و مسیر موفق Dispatcher و ثبت State در بخش‌های ۱۹ تا ۲۱ تکمیل شد. سناریوهای خطای زنده همچنان طبق وضعیت جاری MVP باز هستند.
+**وضعیت در زمان ثبت بخش ۱۷:** آزمون زنده failure، timeout، Artifact مفقود/خراب و لغو که مستقیماً از CLI/Dispatcher آغاز شوند هنوز اثبات نشده بودند. مسیر cancel در بخش ۱۸ اضافه شد و مسیر موفق Dispatcher و ثبت State در بخش‌های ۱۹ تا ۲۱ تکمیل شد. پس از اجرای زنده Failure در بخش ۲۲، فقط timeout، Artifact مفقود/خراب و لغو واقعی Run از سناریوهای خطای Dispatcher باز مانده‌اند.
 
 ## 18. اصلاح مسیر Redirect و افزودن فرمان لغو Dispatcher — 2026-12-18
 
@@ -289,7 +289,7 @@
 
 **ناهماهنگی کشف‌شده در زمان ثبت بخش ۱۹ (رفع‌شده):** در JSON چاپ‌شده CLI، شیء `task.status` همچنان `in_progress` بود، درحالی‌که Workflow و Result موفق بودند. اصلاح ثبت State در بخش ۲۰ انجام شد و اجرای محلی و بررسی Run موجود در بخش ۲۱ آن را تأیید کرد.
 
-**موارد باز در زمان ثبت بخش ۱۹:** اجرای failure و timeout از خود Dispatcher، آزمون زنده Artifact مفقود/خراب و لغو واقعی Run فعال. آزمون‌های واحد جایگزین آزمون زنده نیستند. مسیر موفق CLI در بخش ۲۱ تکمیل شده، اما این سناریوهای خطای زنده همچنان در فهرست جاری MVP باقی‌اند.
+**موارد باز در زمان ثبت بخش ۱۹:** اجرای failure و timeout از خود Dispatcher، آزمون زنده Artifact مفقود/خراب و لغو واقعی Run فعال. آزمون‌های واحد جایگزین آزمون زنده نیستند. مسیر موفق CLI در بخش ۲۱ تکمیل شده، اما در آن زمان این سناریوها باز بودند؛ اجرای زنده Failure بعداً در بخش ۲۲ تکمیل شد و موارد باز جاری فقط در `MVP.md` فهرست شده‌اند.
 ## 20. اصلاح ثبت وضعیت نهایی Task در Dispatcher — 2026-12-18
 
 - [x] اصلاح `dispatcher/client.py`: پس از مشاهده وضعیت `completed` در GitHub Actions، وضعیت Task محلی به `completed` تغییر می‌کند و `workflow_conclusion` و `completed_at` نیز در فایل State ذخیره می‌شوند.
@@ -321,4 +321,18 @@
 
 **مبنای شواهد:** خروجی کامل PowerShell در پیام کاربر ارائه شد. آزمون‌ها روی کد pull‌شده از شاخه `dev` اجرا شدند. بررسی زنده صرفاً Run موجود را خواند و هیچ Dispatch یا Workflow جدیدی ایجاد نکرد.
 
-**وضعیت گروه ۳ پس از این تأیید:** مسیر موفق CLI/Dispatcher، تطبیق Task ID و Run ID، دریافت Artifact همان Run، اعتبارسنجی Result و ثبت State نهایی تکمیل شده‌اند. سناریوهای زنده Result ناموفق، timeout، Artifact مفقود/خراب و لغو واقعی Run همچنان در `doc/MVP.md` باقی می‌مانند. آزمون‌های واحد این مسیرها جایگزین پذیرش زنده نیستند.
+**وضعیت گروه ۳ پس از این تأیید:** مسیر موفق CLI/Dispatcher، تطبیق Task ID و Run ID، دریافت Artifact همان Run، اعتبارسنجی Result و ثبت State نهایی تکمیل شده‌اند. در آن زمان سناریوهای زنده Result ناموفق، timeout، Artifact مفقود/خراب و لغو واقعی Run باز بودند؛ Result ناموفق بعداً در بخش ۲۲ با اجرای واقعی CLI تأیید شد. موارد باز جاری فقط در `doc/MVP.md` باقی مانده‌اند. آزمون‌های واحد این مسیرها جایگزین پذیرش زنده نیستند.
+
+
+## 22. آزمون زنده Result ناموفق از CLI/Dispatcher — 2026-12-18
+
+- [x] اجرای واقعی CLI با Task ID برابر `group3-failure-20261218211057`؛ منبع مجاز `ehsramezani-creator/opencode-actions-lab`، ref برابر `main`، پروفایل `python-unittest` و مسیر کاری عمداً ناموجود.
+- [x] تطبیق Task با Run همان اجرا: Run ID برابر `50352067009`، عنوان `Task group3-failure-20261218211057`، رویداد `repository_dispatch`، وضعیت `completed` و conclusion برابر `failure`.
+- [x] CLI نتیجه را دریافت و parse کرد؛ Task state برابر `completed` و `result_status=failed` بود. Result شامل `status=failed`، `duration_seconds=0.0` و خطای `FileNotFoundError` برای working directory ناموجود بود.
+- [x] بررسی مستقل Artifactهای همان Run از GitHub: Artifact ID برابر `17250989858`، نام `task-result-50352067009`، اندازه 405 بایت، `expired=false` و digest برابر `sha256:20b8c3b4d400f09534f085301267cf7cd931adb4f88b30040c9d6be34c729d79`.
+- [x] تأیید Job همان Run: Job با نام `run-task` به conclusion برابر `failure` رسید؛ مرحله `Upload execution result` موفق بود و مرحله `Mark failed execution` شکست مورد انتظار را ثبت کرد.
+- [x] هیچ Artifact یا Run قبلی دستکاری نشد؛ این آزمون یک Task و Run مستقل ایجاد کرد.
+
+**نکته قابل پیگیری:** در State چاپ‌شده، فیلد `completed_at` مقدار `null` داشت، با اینکه Task و Run هر دو `completed` بودند. این آزمون Result ناموفق و Artifact متناظر را اثبات می‌کند، اما مقدار timestamp را تأیید نمی‌کند؛ باید جداگانه بررسی شود و نباید به‌عنوان داده معتبر ثبت شود.
+
+**نتیجه گروه ۳ تا این مرحله:** مسیر موفق و مسیر زنده Result ناموفق از CLI اثبات شده‌اند. آزمون زنده timeout، Artifact مفقود/خراب و لغو واقعی Run همچنان بازند.
