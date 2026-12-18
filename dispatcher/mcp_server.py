@@ -154,6 +154,9 @@ def _get_result(arguments: dict[str, Any]) -> dict[str, Any]:
             "message": "Workflow is not complete; poll again.",
         }
 
+    # Reuse the Dispatcher's completion path so the local ledger records the
+    # final workflow conclusion and completed_at (including the Jobs fallback).
+    run = client.wait_for_completion(run, timeout=2.0, state=state)
     result = client.retrieve_result(run, task_id)
     client.record_result(state, result)
     return {
