@@ -235,8 +235,10 @@ class GitHubActionsClient:
         raise RunnerError(f"Timed out waiting for workflow run for task {task_id}")
 
     def wait_for_completion(self, run: dict[str, Any], timeout: float = 1000) -> dict[str, Any]:
+        run_id = run.get("id")
+        if isinstance(run_id, bool) or not isinstance(run_id, int) or run_id <= 0:
+            raise RunnerError("Workflow run ID is invalid")
         deadline = time.monotonic() + timeout
-        run_id = run["id"]
         while time.monotonic() < deadline:
             raw, _ = self._request("GET", self._repo_path(f"/actions/runs/{run_id}"))
             try:
@@ -250,8 +252,8 @@ class GitHubActionsClient:
 
     def retrieve_result(self, run: dict[str, Any], expected_task_id: str) -> dict[str, Any]:
         run_id = run.get("id")
-        if not isinstance(run_id, int) or run_id <= 0:
-            raise RunnerError("Workflow run ID is missing")
+        if isinstance(run_id, bool) or not isinstance(run_id, int) or run_id <= 0:
+            raise RunnerError("Workflow run ID is invalid")
         if run.get("status") != "completed":
             raise RunnerError("Cannot retrieve result before workflow completion")
         raw, _ = self._request("GET", self._repo_path(f"/actions/runs/{run_id}/artifacts"))
