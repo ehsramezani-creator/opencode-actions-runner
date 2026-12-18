@@ -33,8 +33,11 @@ def main() -> int:
         validate_task(task)
         state = client.dispatch(task)
         run = client.wait_for_run(state, timeout=args.run_timeout)
-        completed = client.wait_for_completion(run, timeout=args.completion_timeout)
+        completed = client.wait_for_completion(
+            run, timeout=args.completion_timeout, state=state
+        )
         result = client.retrieve_result(completed, task["task_id"])
+        client.record_result(state, result)
         print(json.dumps({"task": state, "workflow_run": completed, "result": result}, indent=2))
         return 0 if result["status"] == "succeeded" else 1
     except (OSError, json.JSONDecodeError, RunnerError) as exc:
