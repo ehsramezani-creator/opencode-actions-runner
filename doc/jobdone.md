@@ -283,3 +283,17 @@
 **ناهماهنگی کشف‌شده:** در JSON چاپ‌شده CLI، شیء `task.status` همچنان `in_progress` بود، درحالی‌که `workflow_run.status=completed` و Result برابر `succeeded` بودند. بنابراین نتیجه اجرایی و دریافت Artifact موفق‌اند، اما وضعیت نهایی در state محلی Task به‌روزرسانی نمی‌شود. این نقص در این مرحله اصلاح نشده و باید جداگانه بررسی و آزمون شود.
 
 **مواردی که همچنان پذیرش عملی نشده‌اند:** اجرای failure و timeout از خود Dispatcher، آزمون زنده Artifact مفقود/خراب و لغو واقعی Run فعال. آزمون‌های unit مفقود/خراب و timeout و نیز unit مربوط به cancel موجودند، اما جایگزین آزمون زنده نیستند. سناریوهای failure/timeout گروه ۲ از طریق Workflow مستقیم اجرا شده‌اند و اثبات شروع آن‌ها از Dispatcher محسوب نمی‌شوند.
+## 20. اصلاح ثبت وضعیت نهایی Task در Dispatcher — 2026-12-18
+
+- [x] اصلاح `dispatcher/client.py`: پس از مشاهده وضعیت `completed` در GitHub Actions، وضعیت Task محلی به `completed` تغییر می‌کند و `workflow_conclusion` و `completed_at` نیز در فایل State ذخیره می‌شوند.
+- [x] افزودن `record_result` برای ثبت `result_status` پس از دریافت و اعتبارسنجی Result؛ تطبیق Task ID بین State و Result پیش از ذخیره کنترل می‌شود.
+- [x] اصلاح `dispatcher/cli.py` برای ارسال State به مرحله انتظار تکمیل و ثبت وضعیت Result پس از بازیابی Artifact.
+- [x] افزودن دو آزمون Regression برای ذخیره وضعیت نهایی Workflow و Result و رد Task ID نامنطبق.
+- [x] بازخوانی مستقیم فایل‌های تغییرکرده از GitHub شاخه `dev`.
+
+**Commitها:**
+- `dispatcher/client.py`: `13307411fbb17b1aab509d57d303e6d6a683029c`
+- `dispatcher/cli.py`: `de34f8415eeaa8b4a858f0c94eb729e00ca9162a`
+- `tests/test_dispatcher.py`: `c0f5a289ba52be78a67a0086a5e3b8643fc6ffaf`
+
+**محدودیت شواهد:** آزمون‌های جدید هنوز در محیط محلی اجرا نشده‌اند. مخزن در حال حاضر Workflow خودکار push/CI ندارد و ابزار GitHub در دسترس نیز امکان اجرای مستقیم `repository_dispatch` یا اجرای یک Workflow دلخواه را ارائه نمی‌کند. بنابراین این اصلاح در GitHub ثبت و readback شده، اما اجرای آزمون Regression و تأیید عملی اصلاح State به اجرای محلی نیاز دارد. هیچ Workflow یا Task زنده جدیدی ارسال نشده است.
