@@ -27,7 +27,7 @@ def _client() -> GitHubActionsClient:
     state_file = os.environ.get(
         "OPENCODE_ACTIONS_STATE_FILE", ".opencode-actions-state.json"
     )
-    return GitHubActionsClient(repository, state_file=state_file)
+    return GitHubActionsClient(repository, state_file=state_file, poll_interval=0.25)
 
 
 TOOLS = [
