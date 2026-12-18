@@ -199,11 +199,13 @@ class RetrievalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             client = self.client(directory)
             import urllib.error
-            error = urllib.error.HTTPError("url", 401, "Unauthorized", {}, io.BytesIO(b"bad token"))
+            response_body = io.BytesIO(b"bad token")
+            error = urllib.error.HTTPError("url", 401, "Unauthorized", {}, response_body)
             with patch("urllib.request.urlopen", side_effect=error):
                 with self.assertRaises(RunnerError) as caught:
                     client._request("GET", "/probe")
             self.assertNotIn("test-token", str(caught.exception))
+            self.assertTrue(response_body.closed)
 
     def test_missing_artifact_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
