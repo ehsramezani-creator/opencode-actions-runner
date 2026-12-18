@@ -257,7 +257,8 @@ class GitHubActionsClient:
             time.sleep(self.poll_interval)
         raise RunnerError(f"Timed out waiting for workflow run for task {task_id}")
 
-    def wait_for_completion(self, run: dict[str, Any], timeout: float = 1000) -> dict[str, Any]:
+    def wait_for_completion(self, run: dict[str, Any], timeout: float = 1000,
+                            state: dict[str, Any] | None = None) -> dict[str, Any]:
         run_id = run.get("id")
         if isinstance(run_id, bool) or not isinstance(run_id, int) or run_id <= 0:
             raise RunnerError("Workflow run ID is invalid")
@@ -269,9 +270,21 @@ class GitHubActionsClient:
             except json.JSONDecodeError as exc:
                 raise RunnerError("GitHub returned invalid workflow run JSON") from exc
             if current.get("status") == "completed":
+                if state is not None:
+                    state["status"] = "completed"
+                    state["workflow_conclusion"] = current.get("conclusion")
+                    state["completed_at"] = current.get("completed_at")
+                    self._save_state(state)
                 return current
             time.sleep(self.poll_interval)
         raise RunnerError(f"Timed out waiting for workflow run {run_id}")
+
+    def record_result(self, state: dict[str, Any], result: dict[str, Any]) -> None:
+        """Persist the validated Result status against its dispatched Task."""
+        if state.get("task_id") != result.get("task_id"):
+            raise RunnerError("Result task_id does not match local Task state")
+        state["result_status"] = result["status"]
+        self._save_state(state)
 
     def retrieve_result(self, run: dict[str, Any], expected_task_id: str) -> dict[str, Any]:
         run_id = run.get("id")
