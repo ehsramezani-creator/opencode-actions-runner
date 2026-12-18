@@ -16,8 +16,6 @@
 
 سوابق تمام اجراهای تکمیل‌شده، شناسه Run/Job/Artifact و شواهد بررسی‌شده در `jobdone.md`، بخش 15 ثبت شده‌اند و در این فهرست تکرار نمی‌شوند.
 
-- [x] بررسی محتوای `runner-result.json` در هر چهار Artifact سناریوهای unittest failure، pytest failure، invalid payload و checkout failure؛ جزئیات و نتایج در `jobdone.md`، بخش 15 ثبت شده‌اند.
-
 **نتیجه:** تمام موارد گروه ۲، شامل Allowlist، dispatch واقعی، هر دو پروفایل موفق، سناریوهای شکست و بررسی محتوای Artifactها تکمیل شده‌اند.
 
 ### C. اثبات عملی Dispatcher و دریافت نتیجه
