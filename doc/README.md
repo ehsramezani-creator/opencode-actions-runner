@@ -29,7 +29,7 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 - `protocol/task-schema.json` — قرارداد Task و Result.
 - `runner/execute.py` — اعتبارسنجی Task و اجرای پروفایل‌های مجاز.
 - `.github/workflows/task-runner.yml` — Workflow عمومی مبتنی بر `repository_dispatch` با event type برابر `task.requested`.
-- `dispatcher/` — در PR #1 پیاده‌سازی اولیه شد؛ PR بسته و بدون Merge شد و شاخه آن حذف شده است. فایل‌های Dispatcher در نسخه tracked شاخه `dev` وجود ندارند؛ پوشه محلی untracked با همین نام گزارش شده اما هنوز بررسی نشده است.
+- `dispatcher/` — چهار فایل پیاده‌سازی تاریخی PR #1 به محیط محلی بازیابی شده‌اند؛ هنوز untracked و commit‌نشده‌اند و در نسخه tracked شاخه `dev` وجود ندارند.
 
 ## پروفایل‌های اجرایی
 
@@ -51,9 +51,9 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 ## وضعیت فعلی
 
 - کد Runner و آزمون محلی مورد استناد از commit `5fdb3a65bbaa1c5d9205e0455ea368f1308d4cb3` شاخه `dev` است؛ commitهای بعدی صرفاً مستندات را به‌روزرسانی کرده‌اند.
-- اجرای محلی کاربر روی همین commit، 19 آزمون را کشف کرد: 18 موفق، 1 skipped به‌دلیل Windows `WinError 1314` و صفر fail. این نتیجه اجرای GitHub Actions نیست.
+- اجرای کامل محلی پس از بازیابی Dispatcher: 43 آزمون، 43 موفق، صفر شکست و صفر skipped (PowerShell با دسترسی Administrator). Dispatcher هنوز untracked است؛ این نتیجه اجرای GitHub Actions نیست.
 - PR #2 در 2026-12-18 با commit `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc` به `main` ادغام شد.
-- PR #1 برای Dispatcher و Result Retrieval در 2026-12-18 بسته شد و Merge نشد؛ فایل‌های Dispatcher در نسخه tracked شاخه `dev` وجود ندارند.
+- PR #1 برای Dispatcher و Result Retrieval در 2026-12-18 بسته شد و Merge نشد؛ چهار فایل آن به‌صورت محلی بازیابی شده‌اند، اما هنوز untracked هستند و در نسخه tracked شاخه `dev` وجود ندارند.
 - در بررسی API در 2026-12-18، برای شاخه `dev` هیچ GitHub Actions Run ثبت نشده بود. dispatch زنده، بازیابی Artifact واقعی و اتصال OpenCode هنوز اثبات نشده‌اند.
 
 وضعیت مرحله‌به‌مرحله و معیارهای پذیرش فقط در [MVP.md](MVP.md) نگهداری می‌شود؛ سوابق پیاده‌سازی در [jobdone.md](jobdone.md) است.
