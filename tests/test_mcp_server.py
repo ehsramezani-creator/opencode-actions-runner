@@ -75,6 +75,41 @@ class MCPProtocolTests(unittest.TestCase):
         self.assertEqual(payload["task_id"], "mcp-test-1")
         self.assertEqual(payload["status"], "dispatched")
 
+    def test_result_poll_persists_final_workflow_state(self):
+        state = {"task_id": "mcp-test-2", "workflow_run_id": 123, "status": "in_progress"}
+
+        class FakeClient:
+            def _load_states(self):
+                return {"mcp-test-2": state}
+
+            def _repo_path(self, suffix):
+                return suffix
+
+            def _request(self, method, path):
+                return (json.dumps({
+                    "id": 123, "status": "completed", "conclusion": "success",
+                    "html_url": "https://github.com/example/run/123"
+                }).encode(), {})
+
+            def wait_for_completion(self, run, timeout, state):
+                state["status"] = "completed"
+                state["workflow_conclusion"] = run["conclusion"]
+                return run
+
+            def retrieve_result(self, run, task_id):
+                return {"task_id": task_id, "status": "succeeded", "duration_seconds": 1}
+
+            def record_result(self, state, result):
+                state["result_status"] = result["status"]
+
+        with patch.object(mcp_server, "_client", return_value=FakeClient()):
+            result = mcp_server._get_result({"task_id": "mcp-test-2"})
+
+        self.assertEqual(state["status"], "completed")
+        self.assertEqual(state["workflow_conclusion"], "success")
+        self.assertEqual(state["result_status"], "succeeded")
+        self.assertEqual(result["result"]["status"], "succeeded")
+
     def test_dispatch_tool_rejects_unsupported_profile(self):
         response = mcp_server._handle({
             "jsonrpc": "2.0",
