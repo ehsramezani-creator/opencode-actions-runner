@@ -1,5 +1,6 @@
 """Tests for the existing runner's Task validation contract."""
 import json
+import re
 import os
 import subprocess
 import sys
@@ -8,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from runner.execute import TaskError, load_task, main, validate_ref
+from runner.execute import TaskError, load_task, main, validate_ref, REPOSITORY_RE
 
 
 class RunnerTaskTests(unittest.TestCase):
@@ -252,3 +253,24 @@ class RunnerAcceptanceTests(unittest.TestCase):
             self.assertEqual(captured["status"], "timed_out")
             self.assertEqual(len(captured["output"]), 30000)
             self.assertEqual(captured["task_id"], "acceptance-1")
+
+    def test_source_repository_schema_matches_runner(self):
+        schema = json.loads(
+            Path("protocol/task-schema.json").read_text(encoding="utf-8")
+        )
+        pattern = schema["$defs"]["task"]["properties"]["source_repository"]["pattern"]
+        self.assertEqual(pattern, REPOSITORY_RE.pattern)
+
+        for repository in (
+            "octocat/example",
+            "../foo",
+            "./foo",
+            "owner/..",
+            "owner/.",
+        ):
+            with self.subTest(repository=repository):
+                self.assertEqual(
+                    bool(re.fullmatch(pattern, repository)),
+                    bool(REPOSITORY_RE.fullmatch(repository)),
+                )
+
