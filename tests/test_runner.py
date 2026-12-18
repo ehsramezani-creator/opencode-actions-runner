@@ -32,6 +32,13 @@ class RunnerTaskTests(unittest.TestCase):
         })
         self.assertEqual(result["task_id"], "test-1")
 
+    def test_invalid_source_repository_rejected(self):
+        with self.assertRaises(TaskError):
+            self.load({
+                "task_id": "test-1", "source_repository": "../outside",
+                "source_ref": "main", "profile": "python-unittest",
+            })
+
     def test_unknown_field_rejected(self):
         with self.assertRaises(TaskError):
             self.load({
