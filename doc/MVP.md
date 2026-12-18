@@ -14,11 +14,8 @@
 
 ### B. اثبات مستقل GitHub Actions
 
-- [ ] بررسی مقدار فعلی Repository Variable با نام `ALLOWED_SOURCE_REPOSITORIES` بدون افشای مقدار حساس.
-- [ ] ارسال مستقیم یک `repository_dispatch` معتبر و ثبت Run ID.
 - [ ] اثبات اجرای موفق پروفایل‌های `python-unittest` و `python-pytest`.
 - [ ] آزمایش شکست تست، payload نامعتبر، خطای checkout و timeout.
-- [ ] دریافت و بررسی `runner-result.json` برای Runهای آزمایشی و ثبت شواهد.
 
 **پذیرش:** سناریوهای موفق و ناموفق واقعاً در GitHub Actions اجرا شوند و Result/Artifact هر Run قابل بررسی باشد.
 
