@@ -1,4 +1,5 @@
 name: Generic Task Runner
+run-name: Task ${{ github.event.client_payload.task_id || github.run_id }}
 
 on:
   repository_dispatch:
@@ -28,8 +29,31 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Run runner unit tests
+        id: self_tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Record internal test failure
+        if: always() && steps.self_tests.outcome == 'failure'
+        env:
+          TASK_ID: ${{ github.event.client_payload.task_id }}
+        run: |
+          python - <<'PY'
+          import json, os
+          result = {
+              "task_id": os.environ.get("TASK_ID") or None,
+              "status": "failed",
+              "duration_seconds": 0,
+              "error": "Runner internal unit tests failed before task validation."
+          }
+          with open("runner-result.json", "w", encoding="utf-8") as f:
+              json.dump(result, f, indent=2)
+              f.write("\n")
+          PY
+
       - name: Validate task request
         id: validate
+        if: steps.self_tests.outcome == 'success'
         run: python runner/execute.py --validate-only
 
       - name: Checkout allowlisted source repository
@@ -76,7 +100,7 @@ jobs:
           }
           with open("runner-result.json", "w", encoding="utf-8") as f:
               json.dump(result, f, indent=2)
-              f.write("\\n")
+              f.write("\n")
           PY
 
       - name: Upload execution result
@@ -89,5 +113,5 @@ jobs:
           retention-days: 7
 
       - name: Mark failed execution
-        if: always() && (steps.validate.outcome == 'failure' || steps.source.outcome == 'failure' || steps.install.outcome == 'failure' || steps.execute.outcome == 'failure')
+        if: always() && (steps.self_tests.outcome == 'failure' || steps.validate.outcome == 'failure' || steps.source.outcome == 'failure' || steps.install.outcome == 'failure' || steps.execute.outcome == 'failure')
         run: exit 1
