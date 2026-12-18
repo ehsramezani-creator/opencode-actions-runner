@@ -348,7 +348,7 @@
 - [x] در commit `741dc131f03ebe723f309fa641e4cc3e7d90ccd3` آزمون regression برای fallback و ذخیره timestamp اضافه شد.
 - [x] کاربر کد `dev` را pull کرد و اجرای محلی `python -m unittest discover -s tests -p "test_dispatcher.py" -v` را با 32 آزمون موفق، صفر شکست و `OK` گزارش کرد؛ آزمون `test_wait_for_completion_uses_latest_job_timestamp_when_run_omits_it` نیز موفق بود.
 
-**نتیجه بررسی:** علت `null` مشخص و مسیر اصلاح‌شده با آزمون واحد پوشش داده شده است. بااین‌حال، هنوز readback زنده State همان Run با کد جدید در بخش ۲۵ ثبت شده است. `updated_at` به‌عنوان جایگزین timestamp استفاده نمی‌شود.
+**نتیجه بررسی در زمان ثبت این بخش:** علت `null` مشخص و مسیر اصلاح‌شده با آزمون واحد پوشش داده شد؛ readback زنده در آن زمان هنوز انجام نشده بود. این readback بعداً در بخش ۲۵ با موفقیت ثبت شد. `updated_at` به‌عنوان جایگزین timestamp استفاده نمی‌شود.
 
 
 ## 24. آزمون محلی اصلاح completed_at — 2026-12-18
@@ -368,3 +368,18 @@
 - [x] اجرای جدید یا `repository_dispatch` ارسال نشد؛ Run موجود صرفاً خوانده شد.
 
 **نتیجه:** اصلاح `completed_at` در سطح کد، آزمون واحد 32تایی و readback زنده روی Run واقعی تأیید شده است. این مورد تکمیل‌شده است و در `MVP.md` باقی نمی‌ماند.
+
+
+## 26. آزمون زنده Timeout از CLI/Dispatcher — 2026-12-18
+
+- [x] اجرای واقعی CLI با Task ID برابر `group2-timeout-group3-dispatcher-20261218-01`، مخزن منبع `ehsramezani-creator/opencode-actions-lab`، ref برابر `run` و پروفایل `python-unittest`.
+- [x] تطبیق Task با Workflow Run دقیق: Run ID برابر `50354093812`، رویداد `repository_dispatch`، عنوان Task مطابق شناسه درخواست، وضعیت `completed` و conclusion برابر `failure`.
+- [x] خروجی CLI نشان داد Task به وضعیت `completed` رسید و `result_status=timed_out` ثبت شد؛ زمان پایان `2026-12-18T18:02:20Z` بود.
+- [x] Result همان Run دریافت شد: `status=timed_out`، `duration_seconds=600.05` و خطای `Execution exceeded the 600-second task timeout`.
+- [x] Artifact همان Run در GitHub پیدا شد: Artifact ID برابر `17253226742`، نام `task-result-50354093812`، اندازه 410 بایت، `expired=false` و digest برابر `sha256:da312a39b61d1478c7bc8eff0619978eee460834f2cb047a37af5e970815f2a4`.
+- [x] Artifact دانلود شد و ZIP آن بررسی شد؛ دقیقاً فایل `runner-result.json` موجود بود و محتوای آن با Result چاپ‌شده توسط CLI تطبیق داشت.
+- [x] Job همان Run بررسی شد: `run-task` با conclusion برابر `failure`؛ مرحله `Execute task` completed، مرحله `Upload execution result` موفق و مرحله `Mark failed execution` شکست مورد انتظار داشت.
+- [x] CLI با exit code برابر 1 پایان یافت که برای Result ناموفق `timed_out` مورد انتظار است.
+- [x] هیچ Run یا Artifact قبلی تغییر یا حذف نشد.
+
+**نتیجه:** آزمون زنده Timeout از CLI/Dispatcher با اجرای واقعی 600 ثانیه‌ای، Result صحیح و Artifact متناظر همان Run تأیید شد. این مورد از کارهای باقی‌مانده حذف و فقط در این سند ثبت می‌شود.
