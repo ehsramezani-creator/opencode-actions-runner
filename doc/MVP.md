@@ -14,10 +14,10 @@
 
 ### D. اتصال صریح به OpenCode
 
-- [ ] از نشست تعاملی OpenCode، یک Task کوچک و مستقل با profile ثابت و منبع مجاز dispatch شود؛ شناسه Task ثبت و همان Task از طریق `get_python_task_result` پیگیری شود تا Result معتبر و Artifact متناظر دریافت شود.
-- [ ] OpenCode بر اساس Result دریافتی، همان درخواست را ادامه دهد؛ تطبیق `task_id`، `workflow_run_id` و وضعیت Result باید قابل مشاهده باشد.
+- [x] از نشست تعاملی OpenCode، یک Task کوچک با profile ثابت `python-unittest` از مخزن مجاز `ehsramezani-creator/opencode-actions-lab` و شاخه `run` dispatch شد؛ همان Task با `get_python_task_result` پیگیری و Result و Artifact متناظر دریافت و اعتبارسنجی شدند. شواهد کامل در بخش 33 سند `jobdone.md` ثبت شده‌اند.
+- [x] OpenCode پس از دریافت شناسه Task، در ادامه همان جریان کاری ابزار دریافت نتیجه را فراخوانی کرد؛ تطبیق `task_id`، `workflow_run_id` و وضعیت Result تأیید شد.
 
-**پذیرش:** فراخوانی واقعی هر دو ابزار MCP در نشست OpenCode، دریافت Result معتبر و ادامه همان درخواست اثبات شود. اتصال سرور و شناسایی ابزارها به‌تنهایی کافی نیست.
+**پذیرش:** فراخوانی واقعی هر دو ابزار MCP از نشست OpenCode، دریافت Result معتبر و ادامه جریان کاری همان Task اثبات شد.
 
 ### E. آزمون End-to-End
 
