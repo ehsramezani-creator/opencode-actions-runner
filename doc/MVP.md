@@ -29,9 +29,9 @@
 
 | مورد | وضعیت مستند |
 |---|---|
-| قرارداد Task/Result، Runner و Workflow عمومی | پیاده‌سازی‌شده در مخزن/شاخه‌های توسعه؛ جزئیات در [jobdone.md](jobdone.md) |
+| قرارداد Task/Result، Runner و Workflow عمومی | پیاده‌سازی‌شده در بخش‌های موجود مخزن؛ جزئیات و مرز تاریخی کد Dispatcher در [jobdone.md](jobdone.md) |
 | اصلاحات امنیتی PR #2 | در `main` ادغام شده؛ commit `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc` |
-| Dispatcher و Result Retrieval | در شاخه `mvp/dispatcher-retrieval` موجود و در PR #1 پیشنهاد شده؛ PR #1 باز و Draft است و هنوز در `main` ادغام نشده |
+| Dispatcher و Result Retrieval | در PR #1 پیاده‌سازی شده بود؛ PR در 2026-12-18 بسته و بدون Merge باقی مانده و شاخه آن حذف شده است؛ کد Dispatcher در `dev` و `main` فعلی وجود ندارد |
 | آزمون محلی | یک اجرای ثبت‌شده از `python -m unittest discover -s tests -v`: تعداد 33 آزمون، همگی موفق؛ یک ResourceWarning هنگام cleanup پاسخ HTTP 401 گزارش شد |
 | آزمون‌های افزوده‌شده در PR #2 | 9 آزمون متمرکز Runner به مخزن اضافه شده‌اند؛ اجرای مجدد مجموعه یکپارچه روی وضعیت فعلی `main` در شواهد موجود ثبت نشده |
 | Repository Variable `ALLOWED_SOURCE_REPOSITORIES` | وجود متغیر و مقدار نمونه از تصویر کاربر در 2026-12-18 تأیید شده؛ خواندن مستقیم مقدار و کارکرد آن در اجرای واقعی تأیید نشده |
@@ -65,9 +65,9 @@
 
 ### مرحله ۳ — پذیرش Task Dispatcher
 
-پیاده‌سازی اولیه در شاخه `mvp/dispatcher-retrieval` و PR #1 قرار دارد؛ PR #1 هنوز باز و Draft است.
+پیاده‌سازی اولیه در PR #1 قرار داشت؛ PR در 2026-12-18 بسته و بدون Merge شد و شاخه `mvp/dispatcher-retrieval` نیز حذف شده است. فایل‌های Dispatcher در `dev` فعلی موجود نیستند.
 
-- [ ] بررسی و پذیرش تغییرات PR #1 و ادغام آن پس از تأیید انسانی.
+- [ ] بازیابی یا بازپیاده‌سازی Dispatcher در شاخه `dev`؛ PR #1 بسته و شاخه آن حذف شده است، بنابراین قابل ادغام مستقیم نیست.
 - [ ] اجرای آزمون‌های Dispatcher روی نسخه نهایی ادغام‌شده.
 - [ ] اثبات dispatch واقعی و ثبت Task ID یکتا.
 - [ ] اثبات اتصال قطعی Task ID به Run ID متناظر، بدون تطبیق حدسی یا مبهم.
@@ -133,4 +133,5 @@
 | 2026-12-18 | PR #2 شامل اصلاح اعتبارسنجی traversal در Runner، آزمون‌های regression Runner و self-test های Runner در Workflow شاخه پیش‌فرض است. این ادغام به‌تنهایی اجرای Workflow را ثابت نمی‌کند. |
 | 2026-12-18 | اجرای محلی ثبت‌شده: 33 آزمون موفق؛ یک ResourceWarning مرتبط با cleanup پاسخ HTTP 401. |
 | 2026-12-18 | متغیر allowlist از تصویر کاربر تأیید شد؛ کارکرد زنده آن هنوز آزمایش نشده است. |
-| 2026-12-18 | PR #1 همچنان باز و Draft است؛ کد Dispatcher/Result Retrieval آن هنوز در `main` ادغام نشده است. |
+| 2026-12-18 | PR #1 در 2026-12-18 بسته شد و Merge نشده است؛ شاخه `mvp/dispatcher-retrieval` حذف شده و کد آن در `dev`/`main` فعلی وجود ندارد. |
+
