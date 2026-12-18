@@ -50,8 +50,8 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 
 ## وضعیت فعلی
 
-- کد Runner و آزمون محلی مورد استناد از commit `5fdb3a65bbaa1c5d9205e0455ea368f1308d4cb3` شاخه `dev` است؛ commitهای بعدی صرفاً مستندات را به‌روزرسانی کرده‌اند.
-- اجرای کامل محلی پس از بازیابی Dispatcher: 43 آزمون، 43 موفق، صفر شکست و صفر skipped (PowerShell با دسترسی Administrator). Dispatcher هنوز untracked است؛ این نتیجه اجرای GitHub Actions نیست.
+- آخرین commit قرارداد/آزمون روی شاخه `dev` برابر `115327ea9931f67cfb782068683bf74d065481d8` است؛ شامل آزمون تطبیق الگوی `source_repository` در Schema و Runner.
+- آخرین اجرای محلی گزارش‌شده روی working tree شامل کد tracked `dev` و Dispatcher untracked: 44 آزمون، 43 موفق، صفر شکست و 1 skipped؛ آزمون Symlink به‌علت `WinError 1314` در این اجرا skip شد. این نتیجه اجرای GitHub Actions نیست و 44 آزمون را نباید تعداد آزمون‌های tracked شاخه `dev` دانست.
 - PR #2 در 2026-12-18 با commit `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc` به `main` ادغام شد.
 - PR #1 برای Dispatcher و Result Retrieval در 2026-12-18 بسته شد و Merge نشد؛ چهار فایل آن به‌صورت محلی بازیابی شده‌اند، اما هنوز untracked هستند و در نسخه tracked شاخه `dev` وجود ندارند.
 - در بررسی API در 2026-12-18، برای شاخه `dev` هیچ GitHub Actions Run ثبت نشده بود. dispatch زنده، بازیابی Artifact واقعی و اتصال OpenCode هنوز اثبات نشده‌اند.
