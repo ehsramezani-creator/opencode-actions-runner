@@ -91,14 +91,14 @@
 
 **تغییرات ثبت‌شده در شاخه dev:** اصلاح بستن HTTPError و آزمون مرتبط در commitهای کوتاه‌شده `c91bf09` و `06e66f9` (طبق تاریخچه pull محلی). نتیجه آزمون‌های پس از pull در بخش 5 ثبت شده است.
 
-**محدودیت شواهد:** dispatch واقعی و بازیابی Artifact زنده هنوز اثبات نشده‌اند.
+**وضعیت شواهد زنده:** این محدودیت در بخش 14 با اجرای واقعی دو `repository_dispatch` و دریافت و بررسی Artifactهای متناظر به‌روزرسانی شده است. اجرای موفق پروفایل‌ها هنوز اثبات نشده است.
 
 ## 7. پیکربندی GitHub
 
 - [x] ایجاد Repository Variable با نام `ALLOWED_SOURCE_REPOSITORIES` در مخزن `ehsramezani-creator/opencode-actions-runner`.
 - [x] تأیید تصویری نام متغیر و مقدار نمونه `ehsramezani-creator/opencode-actions-lab` در 2026-12-18.
 
-**محدودیت شواهد:** مقدار از تصویر ارائه‌شده توسط کاربر تأیید شده است؛ مقدار فعلی از API خوانده نشده و عملکرد آن با dispatch واقعی آزمایش نشده است.
+**وضعیت شواهد:** خواندن API در 2026-12-18 تعداد یک مخزن مجاز را نشان داد. لاگ اجرای واقعی نیز checkout موفق مخزن `ehsramezani-creator/opencode-actions-lab` از شاخه `main` را تأیید کرد. جزئیات دو dispatch در بخش 14 آمده است.
 
 ## 8. اسناد و قواعد نگهداری
 
@@ -122,7 +122,7 @@
   - `tests/test_dispatcher.py`: commit `cf76faade26cfc302bd51faa36a8cabcaed069f4`
 - [x] اصلاح Workflow؛ commit گزارش‌شده: `6a0816c52c448a3583f09a8169c0668e66762a81`.
 
-**محدودیت شواهد:** این ثبت‌ها اجرای زنده Workflow را اثبات نمی‌کنند. بررسی قبلی API تعداد صفر Run را نشان می‌داد؛ بنابراین dispatch واقعی و Artifact زنده اثبات نشده‌اند.
+**یادداشت تاریخی:** در زمان ثبت این بخش هنوز اجرای زنده انجام نشده بود. این وضعیت با شواهد جدید بخش 14 به‌روزرسانی شده است.
 
 ## 10. بازبینی مستندات
 
@@ -163,3 +163,22 @@
 - [x] ثبت گزارش پایدار نتایج و محدودیت شواهد در `doc/test-report-2026-12-18.md`.
 
 **نتیجه:** گروه ۱ تکمیل شد. شواهد آن محلی هستند و اجرای زنده GitHub Actions، dispatch واقعی یا بازیابی Artifact را اثبات نمی‌کنند. جزئیات اجرای آزمون و تاریخچه اصلاحات در بخش‌های 5، 6، 11 و 12 همین سند ثبت شده‌اند.
+
+## 14. اجرای واقعی GitHub Actions و بررسی Artifactها — 2026-12-18
+
+- [x] خواندن مستقیم فایل‌های `MVP.md`، `jobdone.md`، Workflow، Schema، Runner و Dispatcher از شاخه `dev` برای آماده‌سازی آزمون زنده.
+- [x] خواندن مقدار پیکربندی Allowlist از API در اجرای کاربر: یک مخزن مجاز گزارش شد. مقدار مخزن از لاگ checkout اجرای واقعی تأیید شد: `ehsramezani-creator/opencode-actions-lab`.
+- [x] ارسال دو رویداد واقعی `repository_dispatch` با event type برابر `task.requested`:
+  - پروفایل `python-unittest`: Run ID `50334622360`، Task ID `group2-python-unittest-7e825dea`.
+  - پروفایل `python-pytest`: Run ID `50334712916`، Task ID `group2-python-pytest-cdfef987`.
+- [x] بررسی مستقیم Jobها و لاگ‌ها از GitHub: self-testهای Runner، اعتبارسنجی Task و checkout مخزن مجاز در هر دو اجرا موفق بودند؛ نصب pytest نیز در اجرای pytest موفق بود.
+- [x] دریافت Artifactهای متناظر از GitHub:
+  - Run `50334622360`: Artifact ID `17242264414`، نام `task-result-50334622360`، SHA-256 برابر `10f5c62d2b378d70e0c85c8128079513004e6204dfe85f6664e5f37ad071ba07`.
+  - Run `50334712916`: Artifact ID `17243052435`، نام `task-result-50334712916`، SHA-256 برابر `438ef40ce7711a5078dc13ee72440b4c291e4997776a67500f18003a3bbea7b0`.
+- [x] بازکردن ZIP هر دو Artifact و بررسی محتوای `runner-result.json`: هر دو JSON معتبر بودند و Task ID، پروفایل و وضعیت متناظر را داشتند.
+- [x] نتیجه unittest: `status=failed`، `exit_code=5`، خروجی `Ran 0 tests`؛ هیچ تستی در مخزن منبع کشف نشد.
+- [x] نتیجه pytest: `status=failed`، `exit_code=5`، خروجی `no tests ran`؛ هیچ تستی در مخزن منبع کشف نشد.
+
+**نتیجه دقیق:** مسیر واقعی dispatch، اجرای Workflow، checkout منبع، ساخت Artifact، دانلود و اعتبارسنجی JSON برای هر دو پروفایل اثبات شد. اما اجرای موفق هیچ‌یک از دو پروفایل اثبات نشد؛ هر دو به‌علت نبود تست قابل‌کشف در مخزن منبع با exit code 5 شکست خوردند.
+
+**موارد باز گروه 2:** اجرای موفق unittest و pytest با منبع دارای تست‌های واقعی؛ سناریوهای شکست تست، payload نامعتبر، checkout ناموفق و timeout. این موارد هنوز اجرا یا اثبات نشده‌اند.
