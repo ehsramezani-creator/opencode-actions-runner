@@ -58,9 +58,9 @@
 - [x] افزودن آزمون‌های regression بیشتر برای شناسه Task، profile، payload نامعتبر، working directory و Result موفق/ناموفق.
 - [x] افزودن آزمون جلوگیری از خروج مسیر کاری از checkout از طریق Symlink؛ اجرای آن به مجوز ساخت Symlink در سیستم‌عامل وابسته است.
 
-**اجرای محلی کاربر روی dev:**
+**شواهد آزمون محلی:**
 
-- commit: `5fdb3a65bbaa1c5d9205e0455ea368f1308d4cb3` (`Make symlink escape test portable`).
+- commit مبنای اصلاح قابلیت اجرای آزمون Symlink: `5fdb3a65bbaa1c5d9205e0455ea368f1308d4cb3` (`Make symlink escape test portable`)؛ این commit، HEAD فعلی `dev` نیست.
 - فرمان: `python -m unittest discover -s tests -v`.
 - اجرای محلی جدیدتر گزارش‌شده: 44 آزمون، 43 موفق، صفر شکست و 1 skipped (`OK (skipped=1)`). این اجرا روی working tree شامل 20 آزمون Runner از `dev` و 24 آزمون Dispatcher محلی untracked بود؛ بنابراین 44 آزمون را نباید تعداد آزمون‌های tracked شاخه `dev` دانست.
 - آزمون Symlink در این اجرای جدید به‌علت `WinError 1314: A required privilege is not held by the client` skip شد. اجرای قبلی در PowerShell با دسترسی Administrator شامل 43 آزمون بدون skip بود و آزمون Symlink در آن موفق شد؛ این دو گزارش مربوط به دو اجرای متفاوت‌اند.
