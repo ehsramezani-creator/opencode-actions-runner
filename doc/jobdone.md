@@ -333,7 +333,7 @@
 - [x] تأیید Job همان Run: Job با نام `run-task` به conclusion برابر `failure` رسید؛ مرحله `Upload execution result` موفق بود و مرحله `Mark failed execution` شکست مورد انتظار را ثبت کرد.
 - [x] هیچ Artifact یا Run قبلی دستکاری نشد؛ این آزمون یک Task و Run مستقل ایجاد کرد.
 
-**نکته قابل پیگیری:** در State چاپ‌شده، فیلد `completed_at` مقدار `null` داشت، با اینکه Task و Run هر دو `completed` بودند. این آزمون Result ناموفق و Artifact متناظر را اثبات می‌کند، اما مقدار timestamp را تأیید نمی‌کند؛ باید جداگانه بررسی شود و نباید به‌عنوان داده معتبر ثبت شود.
+**نکته تاریخی:** در State چاپ‌شده، فیلد `completed_at` مقدار `null` داشت. منشأ این مقدار و اصلاح کد در بخش ۲۳ بررسی شده است؛ تأیید اجرای زنده اصلاح در بخش ۲۴ پیگیری می‌شود.
 
 **نتیجه گروه ۳ تا این مرحله:** مسیر موفق و مسیر زنده Result ناموفق از CLI اثبات شده‌اند. آزمون زنده timeout، Artifact مفقود/خراب و لغو واقعی Run همچنان بازند.
 
@@ -342,9 +342,19 @@
 
 - [x] دریافت مستقیم شیء Workflow Run شماره `50352067009` از GitHub REST API.
 - [x] تأیید وضعیت همان Run: `status=completed`، `conclusion=failure` و `updated_at=2026-12-18T17:41:38Z`.
-- [x] مشخص شد پاسخ API این Run اصلاً فیلد `completed_at` را برنگردانده است؛ بنابراین `current.get("completed_at")` در `dispatcher/client.py` مقدار `None` تولید کرده و State آن را به‌صورت `null` ذخیره کرده است.
-- [x] بازبینی کد شاخه `dev`: متد `wait_for_completion` مقدار `completed_at` را بدون fallback از پاسخ Workflow Run کپی می‌کند.
+- [x] مشخص شد پاسخ API خود Workflow Run فیلد `completed_at` را نداشت؛ بنابراین نسخه قبلی `wait_for_completion` مقدار `None` را در State ذخیره کرده بود.
+- [x] بررسی endpoint مربوط به Jobs نشان داد Job با ID `155331658841` مقدار `completed_at=2026-12-18T17:41:37Z` دارد.
+- [x] در commit `7717aa386c5c3ca6532ba343060a5bd3c9e85b3d` کد اصلاح شد تا در نبود timestamp در Run، زمان تکمیل آخرین Job تکمیل‌شده را از endpoint Jobs استخراج کند.
+- [x] در commit `741dc131f03ebe723f309fa641e4cc3e7d90ccd3` آزمون regression برای fallback و ذخیره timestamp اضافه شد.
+- [x] کاربر کد `dev` را pull کرد و اجرای محلی `python -m unittest discover -s tests -p "test_dispatcher.py" -v` را با 32 آزمون موفق، صفر شکست و `OK` گزارش کرد؛ آزمون `test_wait_for_completion_uses_latest_job_timestamp_when_run_omits_it` نیز موفق بود.
 
-**نتیجه بررسی:** منشأ مستقیم `null` مشخص شد؛ این مقدار از State corruption یا باقی‌ماندن Task در حال اجرا ناشی نشده، بلکه فیلد در پاسخ Run مورد بررسی موجود نبوده است. بااین‌حال، ثبت timestamp معتبر هنوز اصلاح یا اثبات نشده است. برای رفع کامل، باید timestamp تکمیل از داده معتبر GitHub (ترجیحاً `completed_at` آخرین Job در endpoint مربوط به Jobs) استخراج و با آزمون واحد و readback زنده تأیید شود. تا آن زمان این ناهماهنگی «ریشه‌یابی‌شده، اما رفع‌نشده» محسوب می‌شود.
+**نتیجه بررسی:** علت `null` مشخص و مسیر اصلاح‌شده با آزمون واحد پوشش داده شده است. بااین‌حال، هنوز readback زنده State همان Run با کد جدید ثبت نشده؛ بنابراین رفع در سطح کد و آزمون واحد تأیید شده، اما تأیید زنده نهایی باقی است. `updated_at` به‌عنوان جایگزین timestamp استفاده نمی‌شود.
 
-**نکته:** `updated_at` زمان تکمیل قطعی نیست و نباید بی‌بررسی به‌عنوان `completed_at` ذخیره شود.
+
+## 24. آزمون محلی اصلاح completed_at — 2026-12-18
+
+- [x] کاربر شاخه محلی `dev` را با `git pull --ff-only origin dev` تا commit `741dc13` fast-forward کرد.
+- [x] اجرای `python -m unittest discover -s tests -p "test_dispatcher.py" -v`: تعداد 32 آزمون، صفر شکست و نتیجه `OK`.
+- [x] آزمون `test_wait_for_completion_uses_latest_job_timestamp_when_run_omits_it` موفق شد؛ زمان آخرین Job تکمیل‌شده در پاسخ متد و State ذخیره‌شده بررسی شد.
+
+**وضعیت نهایی این اصلاح:** علت ناهماهنگی مشخص و اصلاح کد با آزمون واحد تأیید شده است. readback زنده State همان Run با نسخه جدید هنوز انجام نشده؛ بنابراین تأیید end-to-end timestamp باز است. این مورد در فهرست MVP نیست و فقط در سوابق پیگیری می‌شود.
