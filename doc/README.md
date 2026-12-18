@@ -29,7 +29,7 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 - `protocol/task-schema.json` — قرارداد Task و Result.
 - `runner/execute.py` — اعتبارسنجی Task و اجرای پروفایل‌های مجاز.
 - `.github/workflows/task-runner.yml` — Workflow عمومی مبتنی بر `repository_dispatch` با event type برابر `task.requested`.
-- `dispatcher/` — پیاده‌سازی اولیه در PR #1 ارائه شد؛ PR بسته و بدون Merge شد و شاخه آن حذف شده است. کد Dispatcher در `dev` فعلی موجود نیست و باید بازیابی یا بازپیاده‌سازی شود.
+- `dispatcher/` — در PR #1 پیاده‌سازی اولیه شد؛ PR بسته و بدون Merge شد و شاخه آن حذف شده است. فایل‌های Dispatcher در نسخه tracked شاخه `dev` وجود ندارند؛ پوشه محلی untracked با همین نام گزارش شده اما هنوز بررسی نشده است.
 
 ## پروفایل‌های اجرایی
 
@@ -38,7 +38,7 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 | `python-unittest` | `python -m unittest discover -v` |
 | `python-pytest` | `python -m pytest -q` |
 
-فرمان دلخواه از payload پذیرفته نمی‌شود. Runner از Python 3.12 استفاده می‌کند. اجرای تست حداکثر 10 دقیقه و Job حداکثر 15 دقیقه فرصت دارد. خروجی ذخیره‌شده حداکثر 30,000 نویسه است. Artifact با نام مبتنی بر Run ID و فایل `runner-result.json` تولید می‌شود.
+فرمان دلخواه از payload پذیرفته نمی‌شود. Runner از Python 3.12 استفاده می‌کند. اجرای تست حداکثر 10 دقیقه و Job حداکثر 15 دقیقه فرصت دارد. خروجی ذخیره‌شده حداکثر 30,000 نویسه است. Artifact تعریف‌شده در Workflow شامل `runner-result.json` و نام مبتنی بر Run ID است.
 
 ## پیش‌نیاز پیکربندی GitHub
 
@@ -50,10 +50,11 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 
 ## وضعیت فعلی
 
-- PR #2 در 2026-12-18 با commit `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc` به `main` ادغام شد. این تغییرات شامل اصلاح اعتبارسنجی Runner و آزمون‌های regression و self-test های Runner در Workflow است.
-- PR #1 برای Dispatcher و Result Retrieval در 2026-12-18 بسته شد و Merge نشد؛ شاخه آن حذف شده و کد Dispatcher در `dev` فعلی موجود نیست.
-- اجرای محلی تاریخی شامل 33 آزمون موفق بوده و یک ResourceWarning مرتبط با cleanup پاسخ HTTP 401 گزارش شده است؛ این شاهد مربوط به ترکیب کد آن زمان است، نه نسخه فعلی `dev`. در بررسی اخیر، 9 آزمون موجود Runner در یک runtime ایزوله با موفقیت اجرا شدند؛ این اجرا روی سیستم محلی کاربر یا GitHub Actions نبود. جزئیات و محدودیت پذیرش فقط در [MVP.md](MVP.md) ثبت می‌شود.
-- اجرای واقعی GitHub Actions، dispatch زنده، بازیابی Artifact واقعی و اتصال OpenCode هنوز اثبات نشده‌اند.
+- شاخه `dev` در بازبینی 2026-12-18 روی commit `5fdb3a65bbaa1c5d9205e0455ea368f1308d4cb3` قرار داشت.
+- اجرای محلی کاربر روی همین commit، 19 آزمون را کشف کرد: 18 موفق، 1 skipped به‌دلیل Windows `WinError 1314` و صفر fail. این نتیجه اجرای GitHub Actions نیست.
+- PR #2 در 2026-12-18 با commit `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc` به `main` ادغام شد.
+- PR #1 برای Dispatcher و Result Retrieval در 2026-12-18 بسته شد و Merge نشد؛ فایل‌های Dispatcher در نسخه tracked شاخه `dev` وجود ندارند.
+- در بررسی API در 2026-12-18، برای شاخه `dev` هیچ GitHub Actions Run ثبت نشده بود. dispatch زنده، بازیابی Artifact واقعی و اتصال OpenCode هنوز اثبات نشده‌اند.
 
 وضعیت مرحله‌به‌مرحله و معیارهای پذیرش فقط در [MVP.md](MVP.md) نگهداری می‌شود؛ سوابق پیاده‌سازی در [jobdone.md](jobdone.md) است.
 
