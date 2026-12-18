@@ -297,3 +297,21 @@
 - `tests/test_dispatcher.py`: `c0f5a289ba52be78a67a0086a5e3b8643fc6ffaf`
 
 **محدودیت شواهد:** آزمون‌های جدید هنوز در محیط محلی اجرا نشده‌اند. مخزن در حال حاضر Workflow خودکار push/CI ندارد و ابزار GitHub در دسترس نیز امکان اجرای مستقیم `repository_dispatch` یا اجرای یک Workflow دلخواه را ارائه نمی‌کند. بنابراین این اصلاح در GitHub ثبت و readback شده، اما اجرای آزمون Regression و تأیید عملی اصلاح State به اجرای محلی نیاز دارد. هیچ Workflow یا Task زنده جدیدی ارسال نشده است.
+
+## 21. تکمیل آزمون محلی و تأیید ثبت وضعیت Dispatcher — 2026-12-18
+
+- [x] دریافت تغییرات شاخه `dev` در محیط محلی با `git pull --ff-only origin dev`؛ به‌روزرسانی با Fast-forward تا commit `0121b9e`.
+- [x] اجرای `python -m unittest discover -s tests -p "test_dispatcher.py" -v`: تعداد 31 آزمون، صفر شکست و نتیجه `OK`.
+- [x] دو آزمون Regression جدید نیز در همین اجرا موفق شدند:
+  - `test_wait_for_completion_persists_final_workflow_state`
+  - `test_record_result_persists_result_status_and_checks_task_id`
+- [x] بررسی مجدد اجرای موجود با Task ID برابر `group3-cli-redirect-fix-20261218` و Run ID ذخیره‌شده؛ اجرای جدیدی از Workflow یا `repository_dispatch` ارسال نشد.
+- [x] دریافت وضعیت نهایی همان Run از GitHub و بازیابی/اعتبارسنجی Result؛ خروجی واقعی:
+  - `workflow_status=completed`
+  - `workflow_conclusion=success`
+  - `result_status=succeeded`
+- [x] تأیید شد که اصلاح ثبت وضعیت نهایی Task و Result در State در اجرای واقعی روی Run قبلی کار می‌کند و ناهماهنگی ثبت‌شده در بخش 19 رفع شده است.
+
+**مبنای شواهد:** خروجی کامل PowerShell در پیام کاربر ارائه شد. آزمون‌ها روی کد pull‌شده از شاخه `dev` اجرا شدند. بررسی زنده صرفاً Run موجود را خواند و هیچ Dispatch یا Workflow جدیدی ایجاد نکرد.
+
+**وضعیت گروه ۳ پس از این تأیید:** مسیر موفق CLI/Dispatcher، تطبیق Task ID و Run ID، دریافت Artifact همان Run، اعتبارسنجی Result و ثبت State نهایی تکمیل شده‌اند. سناریوهای زنده Result ناموفق، timeout، Artifact مفقود/خراب و لغو واقعی Run همچنان در `doc/MVP.md` باقی می‌مانند. آزمون‌های واحد این مسیرها جایگزین پذیرش زنده نیستند.
