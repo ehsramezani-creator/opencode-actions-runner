@@ -34,7 +34,6 @@
 
 ### C. اثبات عملی Dispatcher و دریافت نتیجه
 
-- [ ] اجرای آزمون‌های Dispatcher پس از ثبت نهایی در `dev` و ثبت نتیجه (در بخش A).
 - [ ] اجرای یک dispatch واقعی از طریق CLI/Dispatcher.
 - [ ] اثبات اتصال یکتای Task ID به Run ID متناظر.
 - [ ] اثبات دریافت Artifact از همان Run و اعتبارسنجی Result و Task ID.
