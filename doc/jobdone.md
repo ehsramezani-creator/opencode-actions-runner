@@ -407,3 +407,17 @@
 - [x] Run قبلی `50358200025` و سایر Runها هدف لغو قرار نگرفتند؛ فقط Run جدید و متعلق به همین Task لغو شد.
 
 **نتیجه:** لغو واقعی Run از مسیر CLI/Dispatcher، همراه با کنترل شناسه دقیق و تأیید نهایی GitHub، اثبات شد. این مورد از فهرست کارهای باقی‌مانده MVP حذف شده است.
+
+
+## 29. آزمون زنده تشخیص Artifact خراب در مسیر دریافت CLI/Dispatcher — 2026-12-18
+
+- [x] اجرای مستقل CLI/Dispatcher با Task ID برابر `group3-corrupt-300d63c8102e4c7a8fd7a6d5c2aaa0e6`.
+- [x] Workflow متناظر با Run ID برابر `50360208053` اجرا شد و GitHub نتیجه `completed/success` را گزارش کرد.
+- [x] Artifact همان Run در مسیر عادی دریافت CLI درخواست شد؛ لایه تزریق آزمایش محلی، پاسخ ZIP دریافتی را پیش از تحویل به Dispatcher عمداً ناقص کرد. نشانگر `corruption-applied.txt` ایجاد شد و تزریق خرابی تأیید گردید.
+- [x] Dispatcher محتوای دریافتی را به‌عنوان ZIP نامعتبر تشخیص داد؛ stderr واقعی CLI برابر بود با: `{"error": "Artifact ZIP or runner-result.json is invalid: File is not a zip file"}`.
+- [x] CLI با Exit Code برابر 2 خارج شد؛ این نتیجه با خطای اعتبارسنجی/بازیابی Artifact مورد انتظار مطابقت داشت.
+- [x] شواهد محلی در مسیر `C:\Users\ehsra\AppData\Local\Temp\opencode-corrupt-artifact-3b9aacd7e9464800961f51aedf65c2de` نگهداری شد.
+
+**محدوده دقیق اثبات:** این آزمون، اجرای واقعی Workflow و مسیر واقعی درخواست/دریافت Artifact از CLI را پوشش داد؛ اما خرابی در پاسخ ZIP در محیط محلی و با monkey-patch کنترل‌شده `GitHubActionsClient._request` تزریق شد. بایت‌های Artifact ذخیره‌شده در GitHub تغییر نکردند و ادعایی مبنی بر خراب‌شدن Artifact در مخزن GitHub وجود ندارد. این روش محدودیت تغییرناپذیری Artifactهای آپلودشده را دور نمی‌زند.
+
+**نتیجه:** تشخیص Artifact خراب در مسیر دریافت CLI/Dispatcher با یک Run مستقل اثبات شد. آزمون زنده مسیرهای خطای Dispatcher در محدوده گروه ۳ تکمیل است؛ موارد بعدی در بخش‌های اتصال صریح OpenCode و End-to-End دنبال می‌شوند.
