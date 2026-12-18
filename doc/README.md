@@ -29,7 +29,7 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 - `protocol/task-schema.json` — قرارداد Task و Result.
 - `runner/execute.py` — اعتبارسنجی Task و اجرای پروفایل‌های مجاز.
 - `.github/workflows/task-runner.yml` — Workflow عمومی مبتنی بر `repository_dispatch` با event type برابر `task.requested`.
-- `dispatcher/` — چهار فایل پیاده‌سازی تاریخی PR #1 به محیط محلی بازیابی شده‌اند؛ هنوز untracked و commit‌نشده‌اند و در نسخه tracked شاخه `dev` وجود ندارند.
+- `dispatcher/` — ماژول Dispatcher و آزمون‌های آن در شاخه `dev` ثبت شده‌اند؛ وضعیت آزمون و پذیرش عملی در [MVP.md](MVP.md) مشخص می‌شود.
 
 ## پروفایل‌های اجرایی
 
@@ -48,15 +48,9 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 
 اگر این متغیر خالی یا تنظیم‌نشده باشد، Runner درخواست را رد می‌کند. افزودن مخزن به allowlist به معنی پذیرش آگاهانه اجرای کد آن مخزن روی GitHub-hosted runner است.
 
-## وضعیت فعلی
+## وضعیت و سوابق
 
-- آخرین commit قرارداد/آزمون روی شاخه `dev` برابر `115327ea9931f67cfb782068683bf74d065481d8` است؛ شامل آزمون تطبیق الگوی `source_repository` در Schema و Runner.
-- آخرین اجرای محلی گزارش‌شده روی working tree شامل کد tracked `dev` و Dispatcher untracked: 44 آزمون، 43 موفق، صفر شکست و 1 skipped؛ آزمون Symlink به‌علت `WinError 1314` در این اجرا skip شد. این نتیجه اجرای GitHub Actions نیست و 44 آزمون را نباید تعداد آزمون‌های tracked شاخه `dev` دانست.
-- PR #2 در 2026-12-18 با commit `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc` به `main` ادغام شد.
-- PR #1 برای Dispatcher و Result Retrieval در 2026-12-18 بسته شد و Merge نشد؛ چهار فایل آن به‌صورت محلی بازیابی شده‌اند، اما هنوز untracked هستند و در نسخه tracked شاخه `dev` وجود ندارند.
-- در بررسی API در 2026-12-18، برای شاخه `dev` هیچ GitHub Actions Run ثبت نشده بود. dispatch زنده، بازیابی Artifact واقعی و اتصال OpenCode هنوز اثبات نشده‌اند.
-
-وضعیت مرحله‌به‌مرحله و معیارهای پذیرش فقط در [MVP.md](MVP.md) نگهداری می‌شود؛ سوابق پیاده‌سازی در [jobdone.md](jobdone.md) است.
+کارهای باقی‌مانده و معیارهای پذیرش فقط در [MVP.md](MVP.md) نگهداری می‌شوند؛ سوابق پیاده‌سازی و commitها در [jobdone.md](jobdone.md) ثبت می‌شوند. ثبت کد به‌تنهایی به معنی اجرای زنده یا پذیرش MVP نیست.
 
 ## اصول امنیتی
 
