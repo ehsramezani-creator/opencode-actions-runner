@@ -123,7 +123,7 @@ class RetrievalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             client = self.client(directory)
             import urllib.error
-            with patch("urllib.request.urlopen", side_effect=urllib.error.URLError("connection lost")) as request, patch("dispatcher.client.time.sleep"):
+            with patch.object(client._opener, "open", side_effect=urllib.error.URLError("connection lost")) as request, patch("dispatcher.client.time.sleep"):
                 with self.assertRaises(RunnerError):
                     client._request("POST", "/dispatches", {"event_type": "task.requested"})
             self.assertEqual(request.call_count, 1)
@@ -203,13 +203,35 @@ class RetrievalTests(unittest.TestCase):
                 with self.assertRaises(RunnerError):
                     client.retrieve_result({"id":42,"status":"completed"}, "task-test-001")
 
+    def test_cross_origin_redirect_strips_authorization_header(self):
+        from dispatcher.client import _SafeRedirectHandler
+        request = __import__("urllib.request", fromlist=["Request"]).Request(
+            "https://api.github.com/repos/owner/repo/actions/artifacts/9/zip",
+            headers={"Authorization": "Bearer secret-token"},
+        )
+        handler = _SafeRedirectHandler()
+        redirected = handler.redirect_request(
+            request, None, 302, "Found", {}, "https://storage.example.net/signed-artifact"
+        )
+        self.assertIsNotNone(redirected)
+        self.assertIsNone(redirected.get_header("Authorization"))
+
+    def test_cancel_run_posts_cancel_endpoint_and_rejects_boolean_id(self):
+        with tempfile.TemporaryDirectory() as directory:
+            client = self.client(directory)
+            with patch.object(client, "_request", return_value=(b"", {})) as request:
+                client.cancel_run(50346157483)
+            request.assert_called_once_with("POST", "/repos/owner/runner/actions/runs/50346157483/cancel")
+            with self.assertRaisesRegex(RunnerError, "Workflow run ID is invalid"):
+                client.cancel_run(True)
+
     def test_api_failure_is_reported_without_token(self):
         with tempfile.TemporaryDirectory() as directory:
             client = self.client(directory)
             import urllib.error
             response_body = io.BytesIO(b"bad token")
             error = urllib.error.HTTPError("url", 401, "Unauthorized", {}, response_body)
-            with patch("urllib.request.urlopen", side_effect=error):
+            with patch.object(client._opener, "open", side_effect=error):
                 with self.assertRaises(RunnerError) as caught:
                     client._request("GET", "/probe")
             self.assertNotIn("test-token", str(caught.exception))
