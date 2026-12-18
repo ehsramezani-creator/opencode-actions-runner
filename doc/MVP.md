@@ -32,7 +32,7 @@
 | قرارداد Task/Result، Runner و Workflow عمومی | پیاده‌سازی‌شده در بخش‌های موجود مخزن؛ جزئیات و مرز تاریخی کد Dispatcher در [jobdone.md](jobdone.md) |
 | اصلاحات امنیتی PR #2 | در `main` ادغام شده؛ commit `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc` |
 | Dispatcher و Result Retrieval | در PR #1 پیاده‌سازی شده بود؛ PR در 2026-12-18 بسته و بدون Merge باقی مانده و شاخه آن حذف شده است؛ کد Dispatcher در `dev` و `main` فعلی وجود ندارد |
-| آزمون روی `dev` | در commit کد `7cb2732ea064129a83a9aa0d04ace0dc8dd48?` (ارجاع دقیق: `7cb2732ea06483645f211212edb9ef99f90d473f`) فایل‌های `runner/execute.py` و `tests/test_runner.py` از GitHub خوانده و در runtime ایزوله Python اجرا شدند: 9 آزمون، همگی موفق. این اجرا روی سیستم محلی کاربر یا GitHub-hosted runner انجام نشده است. ResourceWarning قبلی تکرار نشد؛ سناریوی HTTP 401/cleanup در مجموعه فعلی وجود ندارد. |
+| آزمون روی `dev` | روی فایل‌های کد commit `7cb2732ea06483645f211212edb9ef99f90d473f` فایل‌های `runner/execute.py` و `tests/test_runner.py` از GitHub خوانده و در runtime ایزوله Python اجرا شدند: 9 آزمون، همگی موفق. این اجرا روی سیستم محلی کاربر یا GitHub-hosted runner انجام نشده است. ResourceWarning قبلی تکرار نشد؛ سناریوی HTTP 401/cleanup در مجموعه فعلی وجود ندارد. |
 | آزمون‌های افزوده‌شده در PR #2 | 9 آزمون متمرکز Runner به مخزن اضافه شده‌اند؛ اجرای مجدد مجموعه یکپارچه روی وضعیت فعلی `main` در شواهد موجود ثبت نشده |
 | Repository Variable `ALLOWED_SOURCE_REPOSITORIES` | وجود متغیر و مقدار نمونه از تصویر کاربر در 2026-12-18 تأیید شده؛ خواندن مستقیم مقدار و کارکرد آن در اجرای واقعی تأیید نشده |
 | GitHub Actions live runs / Artifacts | اجرای واقعی و Artifact قابل بازیابی هنوز اثبات نشده؛ در بازبینی قبلی تعداد Workflow Runs صفر بود |
