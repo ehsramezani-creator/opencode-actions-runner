@@ -57,19 +57,21 @@
 - [x] افزودن آزمون‌های regression برای شناسه Task، profile، payload نامعتبر، working directory و Result موفق/ناموفق.
 - [x] افزودن آزمون جلوگیری از خروج مسیر کاری از checkout از طریق Symlink.
 
-**شواهد آزمون محلی گزارش‌شده:**
+**اجرای محلی قبلی (تاریخی):**
 
-- فرمان: `python -m unittest discover -s tests -v`.
-- یک اجرای محلی گزارش‌شده شامل 44 آزمون، 43 موفق، صفر شکست و 1 skipped (`OK (skipped=1)`) بود. این اجرا روی working tree شامل 20 آزمون Runner از `dev` و 24 آزمون Dispatcher محلی untracked انجام شد؛ بنابراین تعداد 44 آزمون، تعداد آزمون‌های tracked شاخه `dev` نیست.
-- آزمون Symlink در آن اجرا به‌علت `WinError 1314` و نداشتن مجوز ساخت Symlink، skipped شد. اجرای قبلی در PowerShell با دسترسی Administrator شامل 43 آزمون بدون skip بود؛ این‌ها دو اجرای جداگانه‌اند.
-- در اجرای اخیر `ResourceWarning` مرتبط با cleanup پاسخ HTTP 401 در تست timeout گزارش شد؛ خود تست موفق بود. تعیین تکلیف این هشدار هنوز باز است.
-- پیام‌های ساختگی شکست/timeout و رشته‌های طولانی `x` بخشی از خروجی عمدی تست‌ها بودند.
+- یک اجرای گزارش‌شده شامل 44 آزمون، 43 موفق، صفر شکست و 1 skipped (`OK (skipped=1)`) بود. این اجرا روی working tree شامل 20 آزمون Runner از `dev` و 24 آزمون Dispatcher محلی untracked انجام شد؛ بنابراین تعداد 44 آزمون، تعداد آزمون‌های tracked شاخه `dev` نیست.
+- در آن اجرا آزمون Symlink به‌علت `WinError 1314` و نداشتن مجوز ساخت Symlink، skipped شد. اجرای قبلی در PowerShell با دسترسی Administrator شامل 43 آزمون بدون skip بود؛ این‌ها دو اجرای جداگانه‌اند.
 - این اجرا محلی است و GitHub-hosted Actions یا Artifact واقعی را اثبات نمی‌کند.
 
-**اجرای تاریخی و غیرقابل تعمیم به نسخه فعلی:**
+**آخرین اجرای محلی گزارش‌شده روی نسخه به‌روز شاخه dev — 2026-12-18:**
 
-- اجرای قدیمی‌تر شامل 33 آزمون موفق و یک ResourceWarning بود.
-- اجرای ایزوله قدیمی روی commit `7cb2732ea06483645f211212edb9ef99f90d473f` شامل 9 آزمون موفق بود.
+- مسیر اجرا: مخزن محلی `opencode-actions-runner` پس از `git pull --ff-only origin dev` که fast-forward تا commit `4da02a72a5ef52b51f3f971240372584d5d3709d` را نشان داد.
+- فرمان: `python -m unittest discover -s tests -v` با `PYTHONWARNINGS=default` و ذخیره خروجی در `test-report.txt`.
+- نتیجه گزارش‌شده: 45 آزمون اجرا شد؛ `OK (skipped=1)` و Exit code برابر 0. یعنی 44 آزمون بدون skip موفق بودند، یک آزمون skipped و هیچ آزمون ناموفقی گزارش نشد.
+- آزمون Symlink به‌علت `WinError 1314` در PowerShell عادی skipped شد؛ اجرای آن با مجوز لازم همچنان تأیید نشده است.
+- `ResourceWarning` همچنان در `tests/test_dispatcher.py`، آزمون `test_run_matching_requires_exact_name_and_event` مشاهده شد: cleanup ضمنی یک `HTTPError 401` در `tempfile.py`. خود مجموعه آزمون موفق بود، اما علت هشدار هنوز بررسی و رفع نشده است.
+- پیام‌های درون تست مانند `2 tests failed` و `Task finished with exit code 2` خروجی سناریوهای منفی/شبیه‌سازی‌شده بودند؛ نتیجه نهایی مجموعه `OK (skipped=1)` و Exit code صفر بود.
+- گزارش `test-report.txt` در همان working tree محلی ذخیره شد؛ در این ثبت، commit یا انتشار جداگانه آن گزارش ادعا نمی‌شود.
 
 ## 6. Task Dispatcher و CLI
 
@@ -105,6 +107,7 @@
 - [x] تعریف `doc/README.md` برای معرفی و معماری.
 - [x] تعریف `doc/ROADMAP.md` برای قابلیت‌های خارج از MVP.
 - [x] تفکیک کدنویسی، آزمون محلی، پیکربندی و اجرای زنده به‌عنوان انواع شواهد مستقل.
+- [x] حذف مورد تکراری اجرای آزمون Dispatcher از فهرست باقی‌مانده MVP؛ نتیجه آخرین اجرای کامل در بخش آزمون‌های محلی این سند ثبت شد.
 
 ## 9. بازگردانی Dispatcher و اصلاح Workflow در dev — 2026-12-18
 
