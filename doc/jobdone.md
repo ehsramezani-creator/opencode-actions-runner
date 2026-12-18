@@ -1,10 +1,10 @@
 # Job Done — سوابق کارهای تکمیل‌شده
 
-این سند فقط سابقه پیاده‌سازی و تغییرات دارای شاهد را نگه می‌دارد. وجود کد یا آزمون به معنی اجرای زنده، پذیرش عملی یا ادغام در شاخه پیش‌فرض نیست.
+این سند سابقه پیاده‌سازی و تغییرات دارای شاهد را نگه می‌دارد. وجود کد یا آزمون به معنی اجرای زنده، پذیرش عملی یا ادغام در شاخه پیش‌فرض نیست.
 
 **مخزن:** `ehsramezani-creator/opencode-actions-runner`  
-**آخرین بازبینی:** 2026-12-18  
-**مرجع یگانه محدوده، معیارهای پذیرش و کارهای باقی‌مانده:** [MVP.md](MVP.md)
+**آخرین بازبینی اسناد و کد:** 2026-12-18  
+**مرجع یگانه محدوده و کارهای باقی‌مانده:** [MVP.md](MVP.md)
 
 ## 1. قرارداد Task و Result
 
@@ -27,57 +27,51 @@
 - [x] pin کردن Actionهای استفاده‌شده به SHA مشخص.
 - [x] تعریف Artifact شامل `runner-result.json` در Workflow.
 
-**مرز شواهد:** موارد بالا پیاده‌سازی در شاخه `dev` را توصیف می‌کنند؛ به معنی اجرای زنده Workflow یا بازیابی Artifact واقعی نیستند.
+**مرز شواهد:** این موارد پیاده‌سازی موجود در `dev` را توصیف می‌کنند؛ اجرای زنده Workflow یا بازیابی Artifact واقعی را ثابت نمی‌کنند.
 
 ## 3. Generic GitHub Actions Workflow
 
 - [x] ایجاد `.github/workflows/task-runner.yml` با رویداد `repository_dispatch` و event type برابر `task.requested`.
 - [x] اتصال payload دریافتی به Runner و پروفایل‌های مجاز.
 - [x] اجرای آزمون‌های داخلی Runner پیش از پردازش Task.
-- [x] نام‌گذاری Workflow Run بر مبنای Task ID برای کمک به تطبیق Run.
-- [x] تعریف Result برای شکست آزمون‌های داخلی و خطاهای setup قابل مدیریت.
+- [x] نام‌گذاری Workflow Run بر مبنای Task ID.
+- [x] تعریف Result برای شکست آزمون‌های داخلی و خطاهای setup/اعتبارسنجی قابل مدیریت.
 - [x] تعریف بارگذاری Artifact نتیجه با نام مبتنی بر Run ID.
-- [x] بازبینی ایستای شرط‌های Workflow: با توجه به اعمال ضمنی `success()` برای شرط‌های `if` فاقد status-check function، مرحله Execute پس از شکست checkout یا نصب وابستگی اجرا نمی‌شود؛ مسیر ثبت خطای checkout/setup با `always()` تعریف شده است.
+- [x] بازبینی ایستای شرط‌های Workflow و مسیر ثبت خطای checkout/setup.
 
-**مرز شواهد:** این بازبینی ایستا است و جایگزین اجرای واقعی GitHub Actions نیست. وجود Workflow و مراحل تعریف‌شده در فایل، اجرای موفق یا تولید Artifact واقعی را ثابت نمی‌کند.
+**مرز شواهد:** بازبینی فوق ایستا است؛ اجرای موفق Workflow و تولید Artifact واقعی را اثبات نمی‌کند.
 
 ## 4. اصلاحات PR #2 — ادغام‌شده در main
 
 - [x] اصلاح اعتبارسنجی `source_repository` برای ردکردن شناسه‌های traversal مانند `../outside`.
-- [x] افزودن آزمون‌های regression متمرکز در `tests/test_runner.py`.
-- [x] اجرای self-test های Runner در Workflow شاخه پیش‌فرض پیش از پردازش Task.
+- [x] افزودن آزمون‌های regression در `tests/test_runner.py`.
+- [x] اجرای self-testهای Runner در Workflow شاخه پیش‌فرض پیش از پردازش Task.
 - [x] ثبت run-name مبتنی بر Task ID و بهبود مسیر شکست self-test.
 - [x] ادغام PR #2 با روش squash در 2026-12-18.
 
-**Merge commit:** `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc`.
+**Merge commit:** `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc`. این ادغام به معنی اجرای واقعی Workflow نیست.
 
-این ادغام به معنی اجرای واقعی Workflow نیست.
-
-## 5. آزمون‌های خودکار — پیاده‌سازی و اجرای ثبت‌شده
+## 5. آزمون‌های خودکار — شواهد اجرای محلی
 
 - [x] افزودن `tests/test_runner.py` برای اعتبارسنجی Task، allowlist، ref/path traversal، timeout و محدودیت خروجی.
-- [x] افزودن آزمون‌های regression بیشتر برای شناسه Task، profile، payload نامعتبر، working directory و Result موفق/ناموفق.
-- [x] افزودن آزمون جلوگیری از خروج مسیر کاری از checkout از طریق Symlink؛ اجرای آن به مجوز ساخت Symlink در سیستم‌عامل وابسته است.
+- [x] افزودن آزمون‌های regression برای شناسه Task، profile، payload نامعتبر، working directory و Result موفق/ناموفق.
+- [x] افزودن آزمون جلوگیری از خروج مسیر کاری از checkout از طریق Symlink.
 
-**شواهد آزمون محلی:**
+**شواهد آزمون محلی گزارش‌شده:**
 
-- commit مبنای اصلاح قابلیت اجرای آزمون Symlink: `5fdb3a65bbaa1c5d9205e0455ea368f1308d4cb3` (`Make symlink escape test portable`)؛ این commit، HEAD فعلی `dev` نیست.
 - فرمان: `python -m unittest discover -s tests -v`.
-- اجرای محلی جدیدتر گزارش‌شده: 44 آزمون، 43 موفق، صفر شکست و 1 skipped (`OK (skipped=1)`). این اجرا روی working tree شامل 20 آزمون Runner از `dev` و 24 آزمون Dispatcher محلی untracked بود؛ بنابراین 44 آزمون را نباید تعداد آزمون‌های tracked شاخه `dev` دانست.
-- آزمون Symlink در این اجرای جدید به‌علت `WinError 1314: A required privilege is not held by the client` skip شد. اجرای قبلی در PowerShell با دسترسی Administrator شامل 43 آزمون بدون skip بود و آزمون Symlink در آن موفق شد؛ این دو گزارش مربوط به دو اجرای متفاوت‌اند.
-- در اجرای اخیر `ResourceWarning` مرتبط با cleanup پاسخ HTTP 401 در تست timeout گزارش شد؛ خود تست موفق بود. هشدار هنوز به‌عنوان مورد بررسی‌نشده ثبت می‌شود.
-- پیام `2 tests failed` و پیام timeout که در خروجی چند تست دیده شدند، ورودی‌های ساختگی تست‌ها هستند؛ تست‌های مربوط با `ok` پایان یافتند.
-- رشته‌های طولانی `x` خروجی عمدی آزمون سقف 30,000 نویسه هستند.
-- این اجرا محلی است؛ اجرای GitHub-hosted Actions یا Artifact واقعی را اثبات نمی‌کند.
+- یک اجرای محلی گزارش‌شده شامل 44 آزمون، 43 موفق، صفر شکست و 1 skipped (`OK (skipped=1)`) بود. این اجرا روی working tree شامل 20 آزمون Runner از `dev` و 24 آزمون Dispatcher محلی untracked انجام شد؛ بنابراین تعداد 44 آزمون، تعداد آزمون‌های tracked شاخه `dev` نیست.
+- آزمون Symlink در آن اجرا به‌علت `WinError 1314` و نداشتن مجوز ساخت Symlink، skipped شد. اجرای قبلی در PowerShell با دسترسی Administrator شامل 43 آزمون بدون skip بود؛ این‌ها دو اجرای جداگانه‌اند.
+- در اجرای اخیر `ResourceWarning` مرتبط با cleanup پاسخ HTTP 401 در تست timeout گزارش شد؛ خود تست موفق بود. تعیین تکلیف این هشدار هنوز باز است.
+- پیام‌های ساختگی شکست/timeout و رشته‌های طولانی `x` بخشی از خروجی عمدی تست‌ها بودند.
+- این اجرا محلی است و GitHub-hosted Actions یا Artifact واقعی را اثبات نمی‌کند.
 
 **اجرای تاریخی و غیرقابل تعمیم به نسخه فعلی:**
 
-- اجرای قدیمی‌تر شامل 33 آزمون موفق و یک ResourceWarning مرتبط با cleanup پاسخ HTTP 401 بوده است. این نتیجه مربوط به ترکیب کد آن زمان است، نه commit فعلی `dev`.
-- اجرای ایزوله قدیمی روی commit `7cb2732ea06483645f211212edb9ef99f90d473f` شامل 9 آزمون موفق بود؛ این نتیجه جایگزین اجرای محلی اخیر نیست.
+- اجرای قدیمی‌تر شامل 33 آزمون موفق و یک ResourceWarning بود.
+- اجرای ایزوله قدیمی روی commit `7cb2732ea06483645f211212edb9ef99f90d473f` شامل 9 آزمون موفق بود.
 
-## 6. Task Dispatcher و CLI — سابقه تاریخی PR #1
-
-در شاخه تاریخی PR #1، پیاده‌سازی اولیه موارد زیر انجام شده بود:
+## 6. Task Dispatcher و CLI
 
 - [x] ایجاد ماژول `dispatcher/` و GitHub API Client مبتنی بر کتابخانه استاندارد Python.
 - [x] اعتبارسنجی Task و Result در سمت Dispatcher.
@@ -85,7 +79,7 @@
 - [x] ارسال رویداد `repository_dispatch: task.requested`.
 - [x] ذخیره وضعیت محلی Taskها در ledger JSON بدون ذخیره Token.
 - [x] جلوگیری از استفاده مجدد از task_id ثبت‌شده در ledger.
-- [x] ثبت وضعیت نامشخص dispatch در صورت خطای مبهم شبکه و خودداری از retry خودکار POST.
+- [x] ثبت وضعیت نامشخص dispatch در خطای مبهم شبکه و خودداری از retry خودکار POST.
 - [x] retry محدود برای GET در خطاهای موقت و rate limit.
 - [x] شناسایی Workflow Run از طریق تطبیق دقیق Task ID و event؛ توقف در صورت تطبیق مبهم.
 - [x] polling تا پایان اجرا یا timeout.
@@ -93,57 +87,45 @@
 - [x] استخراج و اعتبارسنجی `runner-result.json` و تطبیق Task ID.
 - [x] ایجاد CLI برای زنجیره dispatch، انتظار، بازیابی Artifact و اعتبارسنجی Result.
 - [x] دریافت Token از `GITHUB_TOKEN` یا `GH_TOKEN` و عدم نوشتن آن در state یا log.
+- [x] ردکردن Boolean به‌عنوان Workflow Run ID.
 
-**وضعیت فعلی در شاخه `dev`:** چهار فایل Dispatcher و آزمون آن‌ها در commitهای مستقل ثبت شده‌اند و اکنون tracked هستند. این ثبت، اجرای آزمون‌ها یا dispatch واقعی را اثبات نمی‌کند. آزمون‌های Dispatcher پس از ثبت نهایی هنوز اجرا نشده‌اند.
+**وضعیت ثبت:** فایل‌های `dispatcher/__init__.py`، `dispatcher/cli.py`، `dispatcher/client.py` و `tests/test_dispatcher.py` در شاخه `dev` ثبت شده‌اند. این ثبت، اجرای آزمون‌های پس از ثبت نهایی یا dispatch واقعی را اثبات نمی‌کند.
 
 ## 7. پیکربندی GitHub
 
 - [x] ایجاد Repository Variable با نام `ALLOWED_SOURCE_REPOSITORIES` در مخزن `ehsramezani-creator/opencode-actions-runner`.
 - [x] تأیید تصویری نام متغیر و مقدار نمونه `ehsramezani-creator/opencode-actions-lab` در 2026-12-18.
 
-**محدودیت شواهد:** مقدار از تصویر ارائه‌شده توسط کاربر تأیید شده است؛ مقدار فعلی با API خوانده نشده و کارکرد آن با dispatch واقعی آزمایش نشده است.
+**محدودیت شواهد:** مقدار از تصویر ارائه‌شده توسط کاربر تأیید شده است؛ مقدار فعلی از API خوانده نشده و عملکرد آن با dispatch واقعی آزمایش نشده است.
 
 ## 8. اسناد و قواعد نگهداری
 
 - [x] تعریف `doc/MVP.md` به‌عنوان مرجع محدوده، معیارهای پذیرش و کارهای باقی‌مانده.
 - [x] تعریف این سند به‌عنوان سوابق پیاده‌سازی و تغییرات انجام‌شده.
-- [x] تعریف `doc/README.md` برای معرفی، معماری و راهنمای کلی.
+- [x] تعریف `doc/README.md` برای معرفی و معماری.
 - [x] تعریف `doc/ROADMAP.md` برای قابلیت‌های خارج از MVP.
 - [x] تفکیک کدنویسی، آزمون محلی، پیکربندی و اجرای زنده به‌عنوان انواع شواهد مستقل.
-- [x] پاک‌سازی `doc/MVP.md` از گزارش وضعیت، تیک‌های کارهای انجام‌شده، سوابق commit و گزارش اجرای آزمون؛ انتقال مرجع سوابق به این سند.
 
+## 9. بازگردانی Dispatcher و اصلاح Workflow در dev — 2026-12-18
 
-## 9. بازگردانی Dispatcher به شاخه توسعه
-
-- [x] بازیابی ماژول‌های `dispatcher/__init__.py`، `dispatcher/cli.py` و `dispatcher/client.py` از محتوای ثبت‌شده در PR #1 بسته‌شده بدون Merge.
+- [x] بازیابی `dispatcher/__init__.py`، `dispatcher/cli.py` و `dispatcher/client.py` از محتوای ثبت‌شده در PR #1 بسته‌شده بدون Merge.
 - [x] بازیابی `tests/test_dispatcher.py` و افزودن آزمون ردکردن مقدار Boolean به‌عنوان Run ID.
-- [x] اصلاح اعتبارسنجی Dispatcher برای ردکردن `bool` به‌عنوان شناسه اجرای Workflow؛ در Python مقدارهای Boolean زیرنوع عدد صحیح هستند.
-- [x] افزودن ثبت Result با وضعیت `failed` برای خطای اعتبارسنجی Task در Workflow، تا این مسیر پیش از checkout نیز Artifact نتیجه بسازد.
+- [x] اصلاح اعتبارسنجی Dispatcher برای ردکردن `bool` به‌عنوان شناسه اجرای Workflow.
+- [x] افزودن ثبت Result با وضعیت `failed` برای خطای اعتبارسنجی Task در Workflow، پیش از checkout.
+- [x] ثبت فایل‌های Dispatcher و آزمون‌ها در شاخه `dev`:
+  - `dispatcher/__init__.py`: commit `feb5451bced7a55a50a15a2fbcd2e0560df53253`
+  - `dispatcher/cli.py`: commit `9e8a7705d10692fffd1fd6796eb56edbe1361b20`
+  - `dispatcher/client.py`: commit `1ff97defdd003088af1a908b83618a59e6aabbde`
+  - `tests/test_dispatcher.py`: commit `cf76faade26cfc302bd51faa36a8cabcaed069f4`
+- [x] اصلاح Workflow؛ commit کد/Workflow گزارش‌شده: `6a0816c52c448a3583f09a8169c0668e66762a81`.
 
-**محدودیت شواهد:** فایل‌ها اکنون در شاخه `dev` ثبت شده‌اند؛ آزمون‌های Dispatcher و اجرای Workflow پس از این تغییرات هنوز اجرا نشده‌اند. این تغییرات به‌تنهایی اجرای زنده یا بازیابی Artifact واقعی را اثبات نمی‌کنند.
+**محدودیت شواهد:** پس از ثبت این تغییرات، اجرای آزمون‌های Dispatcher و اجرای زنده Workflow گزارش نشده است. بررسی قبلی API تعداد صفر Run را نشان می‌داد؛ بنابراین dispatch واقعی و Artifact زنده اثبات نشده‌اند.
 
+## 10. بازبینی مستندات
 
-## 10. تکمیل مستندات و ثبت Dispatcher در شاخه dev — 2026-12-18
+- [x] تعریف نقش مستقل MVP، Job Done، README و Roadmap.
+- [x] حذف تکرار فهرست کارهای باقی‌مانده از اسناد غیر از MVP.
+- [x] تفکیک سابقه پیاده‌سازی از شواهد اجرای آزمون و پذیرش عملی.
+- [x] اصلاح فهرست MVP برای نگه‌داشتن فقط فعالیت‌های تأییدنشده و معیارهای پذیرش.
 
-- [x] ثبت `dispatcher/__init__.py`؛ commit `feb5451bced7a55a50a15a2fbcd2e0560df53253`.
-- [x] ثبت `dispatcher/cli.py`؛ commit `9e8a7705d10692fffd1fd6796eb56edbe1361b20`.
-- [x] ثبت `dispatcher/client.py`؛ commit `1ff97defdd003088af1a908b83618a59e6aabbde`.
-- [x] ثبت `tests/test_dispatcher.py`؛ commit `cf76faade26cfc302bd51faa36a8cabcaed069f4`.
-- [x] اصلاح اعتبارسنجی Result برای ردکردن Boolean به‌عنوان Workflow Run ID و افزودن آزمون متناظر.
-- [x] افزودن مرحله ساخت Result با وضعیت `failed` هنگام نامعتبر بودن Task در Workflow؛ آخرین commit Workflow برابر `6a0816c52c448a3583f09a8169c0668e66762a81`.
-- [x] انتقال مورد تکمیل‌شده ثبت Dispatcher و آزمون‌هایش از چک‌لیست باقی‌مانده `MVP.md` به این سند.
-- [x] اصلاح این سند برای حذف ادعای قدیمی untracked بودن Dispatcher.
-- [x] اصلاح `doc/README.md` و حذف اطلاعات وضعیت قدیمی و ناسازگار با شاخه `dev`.
-
-**آخرین commit کد و Workflow ثبت‌شده پیش از به‌روزرسانی مستندات:** `6a0816c52c448a3583f09a8169c0668e66762a81`. این شناسه، HEAD فعلی شاخه پس از commitهای مستندات نیست.
-
-**محدودیت شواهد:** فایل‌ها از GitHub شاخه `dev` خوانده و وضعیت ثبت آن‌ها بررسی شد. پس از این تغییرات هیچ آزمون محلی یا GitHub Actions اجرا نشده است. بررسی قبلی API تعداد صفر Run را نشان می‌داد؛ بنابراین dispatch واقعی و Artifact زنده اثبات نشده‌اند. موارد پذیرش باقی‌مانده در `MVP.md` عمداً حذف یا تکمیل‌شده علامت‌گذاری نشده‌اند.
-
-
-## 11. بازبینی سازگاری اسناد — 2026-12-18
-
-- [x] اصلاح توصیف `MVP.md` در README تا با نقش واقعی آن (محدوده، معیارهای پذیرش و کارهای باقی‌مانده) یکسان باشد.
-- [x] اصلاح عبارت Roadmap درباره نگهداری وضعیت؛ MVP فهرست کارهای باقی‌مانده و معیارهای پذیرش را نگه می‌دارد، نه گزارش پیشرفت یا تاریخچه.
-- [x] شفاف‌سازی اینکه commit `6a0816c52c448a3583f09a8169c0668e66762a81` آخرین commit کد/Workflow پیش از commitهای مستندات است و HEAD فعلی شاخه نیست.
-
-**دامنه بازبینی:** متن چهار سند `MVP.md`، `jobdone.md`، `README.md` و `ROADMAP.md` با فایل‌های Schema، Runner، Workflow و Dispatcher موجود در شاخه `dev` مقابله شد. این بازبینی مستندی و ایستا است؛ آزمون نرم‌افزاری یا اجرای زنده GitHub Actions محسوب نمی‌شود.
+**دامنه بازبینی:** فایل‌های چهارگانه مستندات با Schema، Runner، Workflow و فایل‌های Dispatcher/آزمون در شاخه `dev` مقابله شدند. این بازبینی مستندی و ایستا است؛ آزمون نرم‌افزاری یا اجرای زنده GitHub Actions محسوب نمی‌شود.
