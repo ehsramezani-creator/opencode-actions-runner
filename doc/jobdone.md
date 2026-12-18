@@ -19,6 +19,7 @@
 - [x] پیاده‌سازی Runner در `runner/execute.py` برای اجرای پروفایل‌های ثابت `python-unittest` و `python-pytest`.
 - [x] ردکردن فیلدهای ناشناخته Task.
 - [x] اعتبارسنجی نوع و مقدار فیلدهای Task، از جمله ref و working directory.
+- [x] اصلاح اعتبارسنجی `source_repository` در Dispatcher و Runner برای ردکردن شناسه‌های traversal مانند `../outside`؛ افزودن آزمون regression متناظر در `tests/test_runner.py`.
 - [x] جلوگیری از خروج working directory از محدوده checkout.
 - [x] محدودکردن مخازن قابل checkout با `ALLOWED_SOURCE_REPOSITORIES` و fail-closed بودن در صورت نبود یا خالی بودن allowlist.
 - [x] محدودکردن مدت اجرای تست و اندازه خروجی ذخیره‌شده.
