@@ -131,13 +131,13 @@
 - در payload نامعتبر، مرحله Validate شکست خورد و checkout و اجرای Task اجرا نشدند.
 - در checkout failure، اعتبارسنجی موفق و checkout مخزن منبع ناموفق شد؛ مرحله ثبت خطای setup موفق بود.
 - در دو سناریوی شکست تست، مراحل اجرای Task و بارگذاری Artifact اجرا شدند و Workflow در مرحله نهایی Mark failed execution ناموفق شد.
-- در سناریوی timeout، Job در نهایت failure شد و Artifact تولید شد؛ اما مرحله Execute task در نمای Steps با conclusion برابر success نمایش داده شد. بنابراین تا بررسی محتوای Result، نمی‌توان ادعا کرد Runner وضعیت `timed_out` را ثبت کرده است.
+- در سناریوی timeout، لاگ Job صریحاً پیام `Execution exceeded the 600-second task timeout` و exit code برابر 124 را نشان می‌دهد. Artifact با ID `17246137269` دانلود و `runner-result.json` آن مستقیماً بررسی شد: `task_id` با Task ارسالی تطبیق دارد، `status` برابر `timed_out`، `duration_seconds` برابر `600.102` و `error` برابر `Execution exceeded the 600-second task timeout` است. بنابراین timeout واقعی در سطح Runner و Result تأیید شد. موفق بودن step با نام Execute task در خلاصه GitHub به معنی موفق بودن اجرای Task نیست؛ مرحله بعدی `Mark failed execution` عمداً Job را failure کرده است.
 
 ### مرز تکمیل
 
 - [x] اجرای واقعی دو پروفایل موفق و بررسی Result/Artifact آن‌ها.
 - [x] اجرای واقعی چهار مسیر شکست و یک اجرای timeout تا پایان Workflow؛ مشاهده وضعیت نهایی و وجود Artifact.
-- [ ] بررسی محتوای `runner-result.json` در پنج Artifact ناموفق.
-- [ ] تأیید اینکه Artifact اجرای timeout دارای وضعیت `timed_out` است و نه صرفاً `failed`.
+- [ ] بررسی محتوای `runner-result.json` در چهار Artifact ناموفق دیگر: unittest failure، pytest failure، invalid payload و checkout failure.
+- [x] بررسی Artifact timeout و تأیید `status: timed_out`، مدت 600.102 ثانیه و exit code 124 در لاگ Job.
 
 **تذکر:** این سوابق اثبات اجرای مستقل GitHub Actions هستند؛ آن‌ها به‌تنهایی تکمیل Dispatcher، Result Retrieval در کد محصول، اتصال OpenCode یا End-to-End را اثبات نمی‌کنند.
