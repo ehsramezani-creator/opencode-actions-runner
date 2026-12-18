@@ -35,7 +35,7 @@
 | آزمون محلی | یک اجرای ثبت‌شده از `python -m unittest discover -s tests -v`: تعداد 33 آزمون، همگی موفق؛ یک ResourceWarning هنگام cleanup پاسخ HTTP 401 گزارش شد |
 | آزمون‌های افزوده‌شده در PR #2 | 9 آزمون متمرکز Runner به مخزن اضافه شده‌اند؛ اجرای مجدد مجموعه یکپارچه روی وضعیت فعلی `main` در شواهد موجود ثبت نشده |
 | Repository Variable `ALLOWED_SOURCE_REPOSITORIES` | مقدار دقیق `ehsramezani-creator/opencode-actions-lab` مستقیماً بررسی شد؛ checkout منبع در اجرای واقعی موفق بود |
-| GitHub Actions live runs / Artifacts | اجرای واقعی هر دو پروفایل موفق و پنج سناریوی ناموفق اجرا شدند؛ Artifactهای موفق بررسی شده‌اند. Artifactهای سناریوهای ناموفق هنوز از نظر محتوای `runner-result.json` کامل بررسی نشده‌اند |
+| GitHub Actions live runs / Artifacts | اجرای واقعی هر دو پروفایل موفق و پنج سناریوی ناموفق اجرا شدند؛ Artifactهای موفق و Artifact سناریوی timeout بررسی شده‌اند. چهار Artifact ناموفق دیگر هنوز از نظر محتوای `runner-result.json` بررسی نشده‌اند |
 | OpenCode integration و E2E | اثبات نشده |
 
 **تفسیر:** موارد بالا نباید با هم ادغام شوند. «کد نوشته شده»، «آزمون محلی اجرا شده»، «تنظیمات پیکربندی شده» و «Workflow واقعی پذیرفته شده» چهار نوع شاهد متفاوت‌اند.
@@ -62,10 +62,10 @@
 - [x] اجرای سناریوهای شکست تست، payload نامعتبر، خطای checkout و timeout.
 
 موارد باقی‌مانده:
-- [ ] بررسی محتوای `runner-result.json` داخل Artifact هر پنج اجرای ناموفق؛ به‌ویژه تأیید اینکه سناریوی timeout با وضعیت `timed_out` ثبت شده است.
-- [ ] ثبت نتیجه اعتبارسنجی محتوای Artifactهای ناموفق.
+- [ ] بررسی محتوای `runner-result.json` در چهار Artifact باقی‌مانده از سناریوهای شکست تست، payload نامعتبر و checkout failure.
+- [x] تأیید وضعیت timeout از محتوای Artifact و لاگ اجرای واقعی.
 
-**معیار پذیرش:** همه Result/Artifactها بررسی و وضعیت timeout از محتوای Result تأیید شود.
+**معیار پذیرش:** Result/Artifact تمام اجراهای موفق و ناموفق بررسی و وضعیت timeout به‌طور قطعی تأیید شود.
 
 ### مرحله ۳ — پذیرش Task Dispatcher
 
@@ -139,4 +139,4 @@
 | 2026-12-18 | مقدار allowlist مستقیماً بررسی شد و checkout مخزن مجاز در اجرای واقعی موفق بود. |
 | 2026-12-18 | PR #1 همچنان باز و Draft است؛ کد Dispatcher/Result Retrieval آن هنوز در `main` ادغام نشده است. |
 
-| 2026-12-18 | Group 2: دو پروفایل unittest و pytest با موفقیت اجرا شدند؛ پنج سناریوی ناموفق نیز اجرا و مسیرهای شکست Workflow مشاهده شدند. بررسی محتوای Artifactهای ناموفق و تأیید دقیق timeout همچنان باز است. جزئیات Run IDها در `jobdone.md` ثبت شده است. |
+| 2026-12-18 | Group 2: دو پروفایل unittest و pytest با موفقیت اجرا شدند؛ پنج سناریوی ناموفق اجرا شدند. Artifact timeout بررسی و وضعیت `timed_out` تأیید شد؛ بررسی چهار Artifact ناموفق دیگر همچنان باز است. جزئیات Run IDها در `jobdone.md` ثبت شده است. |
