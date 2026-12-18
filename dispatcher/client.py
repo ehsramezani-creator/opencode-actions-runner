@@ -30,6 +30,22 @@ class RunnerError(RuntimeError):
     """Expected dispatcher, GitHub API, or result validation failure."""
 
 
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Do not leak GitHub bearer credentials to a cross-origin redirect target."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected is not None:
+            source = urllib.parse.urlsplit(req.full_url)
+            target = urllib.parse.urlsplit(newurl)
+            if (source.scheme, source.netloc) != (target.scheme, target.netloc):
+                redirected.remove_header("Authorization")
+                redirected.remove_header("Proxy-Authorization")
+                redirected.unredirected_hdrs.pop("Authorization", None)
+                redirected.unredirected_hdrs.pop("Proxy-Authorization", None)
+        return redirected
+
+
 def generate_task_id() -> str:
     """Return a collision-resistant ID suitable for the Task protocol."""
     return "task-" + uuid.uuid4().hex
@@ -105,6 +121,7 @@ class GitHubActionsClient:
         self.api_url = (api_url or os.environ.get("GITHUB_API_URL") or "https://api.github.com").rstrip("/")
         self.state_file = Path(state_file)
         self.poll_interval = max(0.25, poll_interval)
+        self._opener = urllib.request.build_opener(_SafeRedirectHandler())
 
     def _request(self, method: str, path: str, payload: dict[str, Any] | None = None,
                  accept: str = "application/vnd.github+json") -> tuple[bytes, dict[str, str]]:
@@ -122,7 +139,7 @@ class GitHubActionsClient:
         )
         for attempt in range(4):
             try:
-                with urllib.request.urlopen(request, timeout=30) as response:
+                with self._opener.open(request, timeout=30) as response:
                     return response.read(), dict(response.headers.items())
             except urllib.error.HTTPError as exc:
                 try:
@@ -203,6 +220,12 @@ class GitHubActionsClient:
         state["status"] = "dispatched"
         self._save_state(state)
         return state
+
+    def cancel_run(self, run_id: int) -> None:
+        """Request cancellation of a GitHub Actions workflow run."""
+        if isinstance(run_id, bool) or not isinstance(run_id, int) or run_id <= 0:
+            raise RunnerError("Workflow run ID is invalid")
+        self._request("POST", self._repo_path(f"/actions/runs/{run_id}/cancel"))
 
     def _list_runs(self) -> list[dict[str, Any]]:
         query = urllib.parse.urlencode({"event": "repository_dispatch", "per_page": 100})
