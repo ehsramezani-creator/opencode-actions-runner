@@ -215,10 +215,13 @@
 - [x] timeout واقعی Runner با پیام `Execution exceeded the 600-second task timeout` و exit code برابر 124 در لاگ Job تأیید شد.
 - [x] Artifact timeout دانلود و JSON آن بررسی شد: `status=timed_out`، `duration_seconds=600.102`، `task_id` مطابق Task ارسالی و متن خطای timeout.
 
-### مرز شواهد Artifactها
+### بررسی نهایی چهار Artifact باقی‌مانده
 
-- [x] Artifactهای دو اجرای موفق دریافت و محتوای JSON آن‌ها بررسی شد.
-- [x] Artifact timeout دریافت و محتوای JSON آن بررسی شد.
-- [ ] محتوای `runner-result.json` در چهار Artifact دیگر هنوز بررسی نشده است: unittest failure، pytest failure، invalid payload و checkout failure.
+هر چهار ZIP مستقیماً از GitHub Actions دریافت، باز و فایل `runner-result.json` داخل آن‌ها parse شد. هر ZIP دقیقاً شامل همین فایل بود و هر چهار JSON معتبر بودند:
 
-**نتیجه:** اجرای موفق دو پروفایل، چهار مسیر شکست و یک timeout واقعی اثبات شده‌اند. بررسی چهار JSON ناموفق همچنان باز است؛ وجود Artifact به‌تنهایی به معنی بررسی محتوای آن نیست.
+- [x] unittest failure — Artifact ID `17246715020`، Task ID برابر `group2-fail-unittest-20261218163228`، وضعیت `failed`، exit code برابر 1، مدت 0.051 ثانیه؛ خروجی حاوی شکست عمدی `Intentional Group 2 failure test` و گزارش `Ran 1 test` بود.
+- [x] pytest failure — Artifact ID `17246700667`، Task ID برابر `group2-fail-pytest-20261218163228`، وضعیت `failed`، exit code برابر 1، مدت 0.174 ثانیه؛ خروجی حاوی همان شکست عمدی و گزارش `1 failed` بود.
+- [x] invalid payload — Artifact ID `17245586621`، `task_id=null`، وضعیت `failed`، مدت 0؛ خطا دقیقاً `TaskError: Unknown task field(s): unexpected_field` بود. این نتیجه با رد payload نامعتبر پیش از اجرای Task سازگار است.
+- [x] checkout failure — Artifact ID `17246320632`، Task ID برابر `group2-checkout-failure-20261218163228`، وضعیت `failed`، مدت 0؛ خطا `Source checkout or dependency setup failed before task execution.` بود. این نتیجه با شکست checkout/setup پیش از اجرای Task سازگار است.
+
+**نتیجه نهایی گروه ۲:** محتوای JSON هر چهار Artifact با سناریوی متناظر تطبیق داده شد. همراه با دو Artifact موفق و Artifact timeout که بالاتر ثبت شده‌اند، دریافت و بررسی تمام هفت Artifact این دور آزمون کامل است. تمام موارد گروه ۲ در MVP تکمیل شده‌اند.
