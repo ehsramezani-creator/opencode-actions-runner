@@ -29,7 +29,7 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 - `protocol/task-schema.json` — قرارداد Task و Result.
 - `runner/execute.py` — اعتبارسنجی Task و اجرای پروفایل‌های مجاز.
 - `.github/workflows/task-runner.yml` — Workflow عمومی مبتنی بر `repository_dispatch` با event type برابر `task.requested`.
-- `dispatcher/` — پیاده‌سازی Dispatcher در شاخه توسعه و PR #1؛ تا زمان ادغام PR در `main` بخشی از نسخه پیش‌فرض مخزن محسوب نمی‌شود.
+- `dispatcher/` — پیاده‌سازی اولیه در PR #1 ارائه شد؛ PR بسته و بدون Merge شد و شاخه آن حذف شده است. کد Dispatcher در `dev` فعلی موجود نیست و باید بازیابی یا بازپیاده‌سازی شود.
 
 ## پروفایل‌های اجرایی
 
@@ -51,7 +51,7 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 ## وضعیت فعلی
 
 - PR #2 در 2026-12-18 با commit `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc` به `main` ادغام شد. این تغییرات شامل اصلاح اعتبارسنجی Runner و آزمون‌های regression و self-test های Runner در Workflow است.
-- PR #1 برای Dispatcher و Result Retrieval باز و Draft است؛ تغییرات آن هنوز در `main` ادغام نشده‌اند.
+- PR #1 برای Dispatcher و Result Retrieval در 2026-12-18 بسته شد و Merge نشد؛ شاخه آن حذف شده و کد Dispatcher در `dev` فعلی موجود نیست.
 - اجرای محلی ثبت‌شده شامل 33 آزمون موفق بوده و یک ResourceWarning مرتبط با cleanup پاسخ HTTP 401 گزارش شده است.
 - اجرای واقعی GitHub Actions، dispatch زنده، بازیابی Artifact واقعی و اتصال OpenCode هنوز اثبات نشده‌اند.
 
