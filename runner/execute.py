@@ -16,7 +16,7 @@ PROFILES = {
     "python-unittest": [sys.executable, "-m", "unittest", "discover", "-v"],
     "python-pytest": [sys.executable, "-m", "pytest", "-q"],
 }
-REPOSITORY_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+REPOSITORY_RE = re.compile(r"^(?!\.{1,2}/)[A-Za-z0-9_.-]+/(?!\.{1,2}$)[A-Za-z0-9_.-]+$")
 TASK_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
 REF_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._/-]{0,199}$")
 MAX_OUTPUT_CHARS = 30_000
