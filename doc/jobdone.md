@@ -253,3 +253,19 @@
 **محدودیت:** این بازیابی از مسیر دانلود Artifact گیت‌هاب انجام شد، نه از CLI محلی؛ بنابراین خطای 401 مسیر Redirect در CLI هنوز با اجرای مجدد CLI رفع و تأیید نشده است. این کار هیچ dispatch جدیدی ایجاد نکرد.
 
 **وضعیت سناریوهای عملی Dispatcher:** آزمون زنده failure، timeout، artifact مفقود/خراب و لغو که مستقیماً از CLI/Dispatcher آغاز شوند هنوز اثبات نشده‌اند. شواهد گروه ۲ در بخش 15 سناریوهای Workflow/Runner را ثابت می‌کنند، نه آغاز آن‌ها از Dispatcher. لغو نیز به‌دلیل نبود مسیر cancel در CLI فعلی باز است.
+
+## 18. اصلاح مسیر Redirect و افزودن فرمان لغو Dispatcher — 2026-12-18
+
+- [x] اصلاح `dispatcher/client.py`: Redirect بین‌مبدأیی از GitHub API به محل ذخیره‌سازی Artifact دیگر نباید هدرهای `Authorization` یا `Proxy-Authorization` را منتقل کند؛ Redirect هم‌مبدأ رفتار عادی خود را حفظ می‌کند.
+- [x] افزودن آزمون واحد برای اطمینان از حذف Authorization در Redirect بین‌مبدأیی.
+- [x] افزودن `cancel_run(run_id)` با اعتبارسنجی شناسه و فراخوانی endpoint لغو GitHub Actions.
+- [x] افزودن گزینه CLI برابر `--cancel-run-id`؛ این مسیر لغو را درخواست می‌کند و Task جدید dispatch نمی‌کند.
+- [x] افزودن آزمون واحد برای endpoint لغو و رد شناسه Boolean.
+- [x] بازخوانی مستقیم هر سه فایل تغییرکرده از GitHub شاخه `dev` پس از ثبت commitها.
+
+**Commitها:**
+- `dispatcher/client.py`: `0c4e962882899c9c596208bd39feda4cbda80e1b`
+- `dispatcher/cli.py`: `1116b85208732f451e2351ad551371aad3d795aa`
+- `tests/test_dispatcher.py`: `c9e2869a3d0a371f72a71e86df1f641961e4569e`
+
+**محدودیت شواهد:** کد و آزمون‌ها ثبت و readback شدند، اما اجرای آزمون‌های جدید و اجرای زنده CLI پس از این اصلاح هنوز انجام نشده‌اند. بنابراین رفع 401 در اجرای واقعی، لغو واقعی Run و سایر سناریوهای عملی هنوز تأییدشده محسوب نمی‌شوند.
