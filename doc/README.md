@@ -52,7 +52,7 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 
 - PR #2 در 2026-12-18 با commit `cb5b4732b764129a83a9aa0d04ace0dc8dd48cdc` به `main` ادغام شد. این تغییرات شامل اصلاح اعتبارسنجی Runner و آزمون‌های regression و self-test های Runner در Workflow است.
 - PR #1 برای Dispatcher و Result Retrieval در 2026-12-18 بسته شد و Merge نشد؛ شاخه آن حذف شده و کد Dispatcher در `dev` فعلی موجود نیست.
-- اجرای محلی ثبت‌شده شامل 33 آزمون موفق بوده و یک ResourceWarning مرتبط با cleanup پاسخ HTTP 401 گزارش شده است.
+- اجرای محلی تاریخی شامل 33 آزمون موفق بوده و یک ResourceWarning مرتبط با cleanup پاسخ HTTP 401 گزارش شده است؛ این شاهد مربوط به ترکیب کد آن زمان است، نه نسخه فعلی `dev`. در بررسی اخیر، 9 آزمون موجود Runner در یک runtime ایزوله با موفقیت اجرا شدند؛ این اجرا روی سیستم محلی کاربر یا GitHub Actions نبود. جزئیات و محدودیت پذیرش فقط در [MVP.md](MVP.md) ثبت می‌شود.
 - اجرای واقعی GitHub Actions، dispatch زنده، بازیابی Artifact واقعی و اتصال OpenCode هنوز اثبات نشده‌اند.
 
 وضعیت مرحله‌به‌مرحله و معیارهای پذیرش فقط در [MVP.md](MVP.md) نگهداری می‌شود؛ سوابق پیاده‌سازی در [jobdone.md](jobdone.md) است.
