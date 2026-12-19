@@ -31,8 +31,11 @@ gh auth status
 - [ ] Python و OpenCode CLI اجرا می‌شوند.
 - [ ] GitHub CLI حساب موردنظر را احراز هویت‌شده نشان می‌دهد.
 - [ ] حساب GitHub دسترسی لازم به مخزن Runner و GitHub Actions را دارد.
+- [ ] Token مورد استفاده توسط Wrapper روی مخزن Runner حداقل مجوزهای `Contents: write` و `Actions: read` دارد؛ `repository_dispatch` به مجوز Contents نوشتن نیاز دارد و polling/دریافت Artifact به خواندن Actions نیازمند است.
 
-اگر `gh auth status` شکست خورد، ادامه ندهید؛ ابتدا ورود GitHub CLI را اصلاح کنید.
+این Token متعلق به فرایند Dispatcher و مجوزهای آن با `permissions: contents: read` در Workflow فرق دارد. مقدار اولی نباید در فایل یا log ذخیره شود؛ مجوز Workflow فقط برای `GITHUB_TOKEN` داخل اجرای Workflow است.
+
+اگر `gh auth status` شکست خورد، ادامه ندهید؛ ابتدا ورود GitHub CLI و مجوزهای Token را اصلاح کنید.
 
 ### 2. بررسی Wrapper و احراز هویت MCP
 
