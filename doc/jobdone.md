@@ -485,7 +485,7 @@
 - [x] در همین محیط، فرمان PowerShell با نام `opencode` به `C:\Users\ehsra\AppData\Local\CommandWrappers\opencode.cmd` resolve شد و `opencode mcp list` عبارت `No MCP servers configured` را برگرداند؛ اجرای مستقیم `%APPDATA%\ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe mcp list` در مقابل `actions-runner connected` را گزارش کرد.
 - [x] در نشست تعاملی OpenCode نیز سرور Connected و دو ابزار قابل مشاهده بودند. در رابط OpenCode نام‌ها با پیشوند سرور نمایش داده شدند: `actions-runner_dispatch_python_task` و `actions-runner_get_python_task_result`.
 
-**مرز شواهد:** این آزمون، اتصال و قابل‌مشاهده‌بودن ابزارها در یک نشست تعاملی و یک اجرای تشخیصی فرزند `--standalone` را ثابت می‌کند. خود اسکریپت Local Agent برای Issue اجرا نشد؛ هیچ Dispatch یا Workflow Run جدیدی ایجاد نشد؛ دریافت Artifact در این آزمون انجام نشد. بنابراین این شاهد، آزمون کامل Local Agent E2E گروه E نیست و چک‌لیست باقی‌مانده در `MVP.md` همچنان معتبر است.
+**مرز شواهد:** این آزمون، اتصال و قابل‌مشاهده‌بودن ابزارها در یک نشست تعاملی و یک اجرای تشخیصی فرزند `--standalone` را ثابت می‌کند. خود اسکریپت Local Agent برای Issue اجرا نشد؛ هیچ Dispatch یا Workflow Run جدیدی ایجاد نشد؛ دریافت Artifact در این آزمون انجام نشد. این توصیف فقط وضعیت زمان ثبت بخش ۳۴ است. با اجرای واقعی Issue #43 و شواهد بخش ۳۵، گروه E بعداً تکمیل شد و چک‌لیست آن از `MVP.md` خارج شد.
 ## 35. پذیرش واقعی End-to-End از ChatGPT تا GitHub Actions و انتشار نتیجه — 2026-12-20
 
 - [x] درخواست از طریق GitHub Issue شماره `43` در مخزن `ehsramezani-creator/opencode-actions-lab` و شاخه `run` وارد زنجیره شد.
