@@ -16,24 +16,20 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 
 ## اسناد پروژه
 
-- [MVP.md](MVP.md) — مرجع یگانه محدوده، معیارهای پذیرش و کارهای باقی‌مانده MVP.
 - [jobdone.md](jobdone.md) — سوابق پیاده‌سازی و تغییرات انجام‌شده؛ ثبت در این سند به معنی پذیرش عملی نیست.
 - [opencode-mcp.md](opencode-mcp.md) — نصب، پیکربندی و روش استفاده از اتصال MCP در OpenCode.
-- [ROADMAP.md](ROADMAP.md) — قابلیت‌های تکمیلی خارج از MVP.
-- [test-report-2026-12-18.md](test-report-2026-12-18.md) — گزارش شواهد آزمون محلی و محدودیت‌های آن.
+- [ROADMAP.md](ROADMAP.md) — مرجع واحد وضعیت تحویل نسخه اولیه، کارهای باز پذیرش، محدودیت‌ها و مسیر توسعه آینده.
 
 ## ساختار اصلی
 
 - `doc/README.md` — معرفی، معماری و راهنمای کلی.
-- `doc/MVP.md` — محدوده و معیارهای پذیرش.
 - `doc/jobdone.md` — سوابق پیاده‌سازی و شواهد.
 - `doc/opencode-mcp.md` — راهنمای عملی MCP.
-- `doc/ROADMAP.md` — توسعه‌های پس از MVP.
-- `doc/test-report-2026-12-18.md` — گزارش آزمون‌های محلی ثبت‌شده.
+- `doc/ROADMAP.md` — مرجع واحد وضعیت تحویل، پذیرش و توسعه آینده.
 - `protocol/task-schema.json` — قرارداد Task و Result.
 - `runner/execute.py` — اعتبارسنجی Task و اجرای پروفایل‌های مجاز.
 - `.github/workflows/task-runner.yml` — Workflow عمومی مبتنی بر `repository_dispatch` با event type برابر `task.requested`.
-- `dispatcher/` — ماژول Dispatcher، CLI و MCP bridge؛ وضعیت آزمون و پذیرش عملی در [MVP.md](MVP.md) مشخص می‌شود.
+- `dispatcher/` — ماژول Dispatcher، CLI و MCP bridge؛ وضعیت آزمون و پذیرش عملی در [ROADMAP.md](ROADMAP.md) مشخص می‌شود.
 
 ## پروفایل‌های اجرایی
 
@@ -54,7 +50,7 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 
 ## وضعیت و سوابق
 
-کارهای باقی‌مانده و معیارهای پذیرش فقط در [MVP.md](MVP.md) نگهداری می‌شوند؛ سوابق پیاده‌سازی و commitها در [jobdone.md](jobdone.md) ثبت می‌شوند. ثبت کد به‌تنهایی به معنی اجرای زنده یا پذیرش MVP نیست.
+وضعیت تحویل، کارهای باقی‌مانده و معیارهای پذیرش فقط در [ROADMAP.md](ROADMAP.md) نگهداری می‌شوند؛ سوابق پیاده‌سازی و commitها در [jobdone.md](jobdone.md) ثبت می‌شوند. ثبت کد به‌تنهایی به معنی اجرای زنده یا پذیرش MVP نیست.
 
 ## اصول امنیتی
 
