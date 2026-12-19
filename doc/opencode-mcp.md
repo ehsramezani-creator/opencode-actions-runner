@@ -10,18 +10,22 @@
 
 ### 1. بررسی محیط محلی
 
-در PowerShell 7 اجرا کنید:
+در PowerShell 7 اجرا کنید. برای جلوگیری از ابهام در صورتی که فرمان `opencode` به یک Wrapper یا نصب دیگر اشاره کند، مسیر CLI موردنظر را صریحاً تعیین کنید:
 
 ```powershell
 $ErrorActionPreference = "Stop"
 
 Set-Location "$HOME\Documents\GitHub\opencode-actions-runner"
+$OpenCodeCli = "$env:APPDATA\ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe"
 
 git status --short --branch
 python --version
-opencode --version
+if (-not (Test-Path -LiteralPath $OpenCodeCli)) { throw "OpenCode CLI not found: $OpenCodeCli" }
+& $OpenCodeCli --version
 gh auth status
 ```
+
+مسیر بالا نمونه‌ای است که در محیط Windows در 2026-12-20 با نسخه 2.5.1 آزموده شد؛ اگر نسخه یا محل نصب تغییر کرد، مقدار `$OpenCodeCli` را با مسیر واقعی CLI نصب‌شده جایگزین کنید. صرف اجرای `Get-Command opencode` ممکن است Wrapper را نشان دهد، نه فایل اجرایی موردنظر.
 
 - [ ] مسیر، مخزن و شاخه موردنظر درست است.
 - [ ] Python و OpenCode CLI اجرا می‌شوند.
@@ -79,6 +83,10 @@ if ($probeExitCode -ne 0) {
 
 ### 3. بررسی تنظیمات OpenCode
 
+تنظیمات سراسری سرور MCP به‌تنهایی تضمین نمی‌کند که ابزار در هر پروژه یا Agent مجاز باشد. تنظیمات پروژه و مجوزهای Agent می‌توانند دسترسی را محدود کنند. اگر پروژه سیاست منع عمومی MCP دارد، باید فقط سرور `actions-runner` را مجاز کند؛ Agent مورد استفاده نیز باید فقط دو ابزار موردنیاز را با نام‌های دقیق قابل‌استفاده در همان نسخه OpenCode مجاز کند. منع ابزارهای دیگر، Shell، Git، شبکه و سایر محدودیت‌های امنیتی باید حفظ شوند. این تنظیمات متعلق به پروژه فراخواننده‌اند و نباید با تغییر تنظیمات سراسری دور زده شوند.
+
+
+
 فایل تنظیمات:
 
 `$HOME\.config\opencode\opencode.json`
@@ -114,12 +122,14 @@ if ($probeExitCode -ne 0) {
 
 ### 4. راه‌اندازی یا راه‌اندازی مجدد OpenCode
 
-اگر OpenCode از قبل اجراست، برای بارگذاری مجدد Wrapper و تنظیمات، نشست را با `/exit` ببندید. سپس از PowerShell اجرا کنید:
+اگر OpenCode از قبل اجراست، برای بارگذاری مجدد Wrapper و تنظیمات، نشست را با `/exit` ببندید. سپس از PowerShell و همان فایل اجرایی تأییدشده اجرا کنید:
 
 ```powershell
 Set-Location "$HOME\Documents\GitHub\opencode-actions-runner"
-opencode --standalone
+& $OpenCodeCli --standalone
 ```
+
+در محیط Windows آزموده‌شده، فرمان `opencode` به `C:\Users\ehsra\AppData\Local\CommandWrappers\opencode.cmd` resolve می‌شد و `opencode mcp list` عبارت `No MCP servers configured` را نشان می‌داد؛ اجرای مستقیم CLI نسخه 2.5.1 با همان تنظیمات سراسری، `actions-runner connected` را برگرداند. بنابراین در صورت مشاهده اختلاف، ابتدا مسیر فرمان و نسخه CLI را مقایسه کنید و نتیجه Wrapper را به‌جای نتیجه فایل اجرایی واقعی تلقی نکنید.
 
 - [ ] OpenCode بدون خطای راه‌اندازی باز شده است.
 
@@ -128,7 +138,7 @@ opencode --standalone
 در PowerShell، در صورت نیاز:
 
 ```powershell
-opencode mcp list
+& $OpenCodeCli mcp list
 ```
 
 در نشست تعاملی OpenCode:
@@ -140,8 +150,9 @@ opencode mcp list
 - [ ] سرور `actions-runner` وضعیت `connected` دارد.
 - [ ] سایر MCPهای موردنیاز، مانند `browse`، همچنان متصل‌اند.
 - [ ] دو ابزار زیر در فهرست ابزارهای قابل‌دسترسی دیده می‌شوند:
-  - `dispatch_python_task`
-  - `get_python_task_result`
+  - نام MCP اصلی: `dispatch_python_task`
+  - نام MCP اصلی: `get_python_task_result`
+- [ ] در بعضی نمایش‌های OpenCode، نام ابزارها با پیشوند سرور نشان داده می‌شود؛ برای مثال `actions-runner_dispatch_python_task` و `actions-runner_get_python_task_result`. این پیشوند، نام نمایشی/namespace ابزار در OpenCode است؛ نام‌های اعلام‌شده توسط MCP Server همان دو نام بدون پیشوند هستند.
 
 **توجه:** وضعیت `connected` فقط اتصال سرور را تأیید می‌کند؛ به‌تنهایی دسترسی GitHub یا موفقیت Dispatch را ثابت نمی‌کند. برای احراز هویت، مرحله ۲ را ملاک قرار دهید.
 
@@ -160,7 +171,8 @@ opencode mcp list
 - `source_repository`: مخزن منبع با قالب `owner/name`.
 - `source_ref`: شاخه، tag یا commit موردنظر.
 - `profile`: فقط یکی از `python-unittest` یا `python-pytest`.
-- `working_directory`: اختیاری؛ مسیر نسبی داخل checkout.
+- `working_directory`: اختیاری؛ مسیر نسبی POSIX داخل checkout.
+- `task_id`: اختیاری؛ اگر فراخواننده آن را ندهد، سرور یک شناسه یکتا تولید می‌کند. در هر دو حالت فقط شناسه برگشتی از ابزار را مبنای polling قرار دهید.
 
 کنترل‌ها:
 
@@ -184,7 +196,8 @@ opencode mcp list
 
 ابزار `get_python_task_result` را با همان `task_id` فراخوانی کنید.
 
-- اگر وضعیت `waiting_for_workflow_run` یا وضعیت غیرنهایی برگشت، مدتی بعد همان ابزار را دوباره با همان شناسه فراخوانی کنید.
+- اگر وضعیت `waiting_for_workflow_run` برگشت، مدتی بعد همان ابزار را دوباره با همان شناسه فراخوانی کنید.
+- پس از شناسایی Run، پاسخ می‌تواند وضعیت‌های GitHub مانند `queued`، `in_progress` یا `completed` را گزارش کند؛ تا وقتی Result معتبر برنگشته، کار را تمام‌شده تلقی نکنید.
 - تا پایان Workflow، Task جدیدی برای جایگزینی آن نسازید.
 - پس از پایان Workflow، ابزار Artifact متناظر همان Run را دریافت و Result را اعتبارسنجی می‌کند.
 
