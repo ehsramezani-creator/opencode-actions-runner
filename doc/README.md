@@ -20,6 +20,7 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 - [jobdone.md](jobdone.md) — سوابق پیاده‌سازی و تغییرات انجام‌شده؛ ثبت در این سند به معنی پذیرش عملی نیست.
 - [opencode-mcp.md](opencode-mcp.md) — نصب، پیکربندی و روش استفاده از اتصال MCP در OpenCode.
 - [ROADMAP.md](ROADMAP.md) — قابلیت‌های تکمیلی خارج از MVP.
+- [test-report-2026-12-18.md](test-report-2026-12-18.md) — گزارش شواهد آزمون محلی و محدودیت‌های آن.
 
 ## ساختار اصلی
 
@@ -28,6 +29,7 @@ OpenCode هماهنگ‌کننده اصلی است. GitHub Actions فقط محی
 - `doc/jobdone.md` — سوابق پیاده‌سازی و شواهد.
 - `doc/opencode-mcp.md` — راهنمای عملی MCP.
 - `doc/ROADMAP.md` — توسعه‌های پس از MVP.
+- `doc/test-report-2026-12-18.md` — گزارش آزمون‌های محلی ثبت‌شده.
 - `protocol/task-schema.json` — قرارداد Task و Result.
 - `runner/execute.py` — اعتبارسنجی Task و اجرای پروفایل‌های مجاز.
 - `.github/workflows/task-runner.yml` — Workflow عمومی مبتنی بر `repository_dispatch` با event type برابر `task.requested`.
