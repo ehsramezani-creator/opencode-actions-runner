@@ -474,3 +474,15 @@
 - [x] تطبیق مستقل GitHub API نیز Run، conclusion، Job و Artifact را تأیید کرد؛ هیچ Task دیگری ایجاد نشد.
 
 **نتیجه:** Dispatch واقعی از OpenCode، دریافت نتیجه همان Task و بازیابی و اعتبارسنجی Artifact متناظر موفق بود. گروه D تکمیل شد و از فهرست باقی‌مانده‌های `MVP.md` خارج است. گروه E همچنان باز است.
+
+
+## 34. آزمون مشاهده ابزارهای MCP در نشست فرزند OpenCode مستقل — 2026-12-20
+
+- [x] در محیط Windows / PowerShell 7.7.1، فایل اجرایی مستقیم OpenCode CLI نسخه 2.5.1 شناسایی و نسخه آن تأیید شد.
+- [x] از checkout محلی شاخه `run` در مخزن `opencode-actions-lab`، فرمان فرزند با همان الگوی اجرایی Local Agent اجرا شد: `run --standalone --agent build --model opencode/deepseek-v4.1-flash-free`.
+- [x] نشست فرزند، هر دو ابزار سرور `actions-runner` را با نام‌های MCP اصلی `dispatch_python_task` و `get_python_task_result` و شرح/پارامترهایشان گزارش کرد.
+- [x] دستور تشخیصی صریحاً فراخوانی ابزارها، Dispatch، Shell و تغییر فایل را ممنوع کرده بود؛ خروجی نیز اعلام کرد هیچ ابزاری فراخوانی نشده است.
+- [x] در همین محیط، فرمان PowerShell با نام `opencode` به `C:\Users\ehsra\AppData\Local\CommandWrappers\opencode.cmd` resolve شد و `opencode mcp list` عبارت `No MCP servers configured` را برگرداند؛ اجرای مستقیم `%APPDATA%\ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe mcp list` در مقابل `actions-runner connected` را گزارش کرد.
+- [x] در نشست تعاملی OpenCode نیز سرور Connected و دو ابزار قابل مشاهده بودند. در رابط OpenCode نام‌ها با پیشوند سرور نمایش داده شدند: `actions-runner_dispatch_python_task` و `actions-runner_get_python_task_result`.
+
+**مرز شواهد:** این آزمون، اتصال و قابل‌مشاهده‌بودن ابزارها در یک نشست تعاملی و یک اجرای تشخیصی فرزند `--standalone` را ثابت می‌کند. خود اسکریپت Local Agent برای Issue اجرا نشد؛ هیچ Dispatch یا Workflow Run جدیدی ایجاد نشد؛ دریافت Artifact در این آزمون انجام نشد. بنابراین این شاهد، آزمون کامل Local Agent E2E گروه E نیست و چک‌لیست باقی‌مانده در `MVP.md` همچنان معتبر است.
